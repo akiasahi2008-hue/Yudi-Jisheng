@@ -415,7 +415,7 @@ MIN_BAD_POST = re.compile(
     r"磯|渡|津|澗|類|鬛|碌|流|沙|陵|岡|崗|井|雀|虎|符|石|羅|座|漢|者|梁|峴|川|藏|"
     r"鑊|索|船|牀|床|巾|箱|匳|器|飾|簪|釵|串|章|履|磐|磬|牌|鵝|龜|蟹|龍|豹|鹿|鶴|猿|"
     r"猴|花|草|竹|蓮|葉|笋|筍|芙蓉|鱗|角|皮|牙|尾|羽|翼|火|寶|珠|錦|絲|線|繩|欄|瑞|"
-    r"祥|斗|合|蠶|繭|鯽|戟|騎|閨|柅|䃍|輪|記|槍|物|膏|液|籄|含|爲|御容|經|簡|菩薩|老君|明皇|天尊|羅漢)"
+    r"祥|斗|合|蠶|繭|鯽|戟|騎|閨|柅|䃍|輪|記|槍|物|膏|液|籄|含|爲|御容|經|簡|菩薩|老君|明皇|天尊|羅漢|塊)"
 )
 MIN_PAIR_OBJ = re.compile(
     r"^(?:金|銀|銅|鐵|鉄|錫|鉛|玉|珠){0,3}藏?(?:魚|鳥|獸|龜|蟹|龍|虎|豹|鹿|鶴|猿|猴|"
@@ -439,6 +439,16 @@ MIN_CUE_BEFORE = re.compile(
 MIN_CUE_YOU = re.compile(r"有(?:[^。；，、\n]{0,2}$|[^。；，、\n]{1,2}、[^。；，、\n]{0,2}$)")
 MIN_CUE_AFTER = re.compile(r"^[^。；，、\n]{0,4}(坑|場|礦|鑛|冶|穴|脈|苗|窟|課|稅|稅場)")
 MIN_WUXING_POST = re.compile(r"^(?:生水|生火|生木|生土|生金)")
+# 第2次監査: 宝飾・寄進用途（菩薩像・設齋）、旱魃祈雨の儀礼鉄器、自然銅の伝説、
+# 堰名、山險の比喩など、産出・坑場・貢納でない文脈。
+MIN_DEVOTION_POST = re.compile(r"^[^。；\n]{0,12}(?:菩薩|佛像|像|設齋|齋僧|齋醮|施齋|以飾)")
+MIN_RITUAL_POST = re.compile(r"禱雨|祈雨|歲旱")
+MIN_NONHUMAN_POST = re.compile(r"非人力")
+MIN_LEGEND_POST = re.compile(r"意其金|風雨夜有光")
+MIN_WEIR_POST = re.compile(r"^[^。；，、\n]{0,2}堰")
+MIN_MAJIA_POST = re.compile(r"^[^。；\n]{0,6}馬鬛")
+# 「金銀。星」のOCR分断。金=「銀。星」、銀=「。星」の両方を拾う。
+MIN_SPLIT_XING = re.compile(r"^(?:銀)?[。、]?星")
 
 
 def check_minerals(p: dict, t: str, m: re.Match) -> bool:
@@ -451,7 +461,25 @@ def check_minerals(p: dict, t: str, m: re.Match) -> bool:
         return True
     if MIN_BAD_POST.match(cp) or MIN_WUXING_POST.match(cp) or _is_topo(cp) or MIN_PAIR_OBJ.match(cp):
         return True
+    if MIN_SPLIT_XING.match(cp):
+        return True
     if term in MIN_METAL and MIN_ARTIFACT_TARGET.match(post):
+        return True
+    if term in MIN_METAL and (
+        MIN_DEVOTION_POST.search(cp)
+        or MIN_RITUAL_POST.search(post)
+        or MIN_NONHUMAN_POST.search(cp)
+        or MIN_LEGEND_POST.search(cp)
+        or MIN_WEIR_POST.match(cp)
+        or MIN_MAJIA_POST.match(cp)
+    ):
+        return True
+    # 固有名詞・詩句・色形容の一部（武金坑、錫穴、碎金、小龜金）。
+    if term in MIN_METAL and pre.endswith("武") and cp.startswith("坑"):
+        return True
+    if term in MIN_METAL and re.match(r"^[^。；，、\n]{0,2}穴", cp) and "左傳" in cp:
+        return True
+    if term == "金" and pre.endswith(("碎", "龜")):
         return True
     if len(term) >= 2 and _looks_like_admin_place(t, m, term):
         return True
@@ -466,7 +494,13 @@ TEA_TERMS = [
     "官焙", "茶品", "茶貢", "茶租", "茶錢", "茶湯", "茶藥", "茶果",
 ]
 TEA_RE = _make_re(TEA_TERMS, "茶")
-TEA_PLACE_BAD = re.compile(r"^[陵山嶺溪亭坊橋塢驛洞巖岩寺院庵觀縣鹽事]")
+TEA_PLACE_BAD = re.compile(r"^[陵山嶺溪亭坊橋塢驛洞巖岩寺院庵觀縣鹽事泉監]")
+# 第2次監査: 陸羽・陸鴻漸の『茶經』を引く水域順位（天下第○水・水品など）。
+# 「建州茶，陸羽茶經尚未知之」のような茶史記事は水域語を含まないので残る。
+TEA_CODEX_WATER_POST = re.compile(
+    r"^經[^。；\n]{0,24}(?:天下第|第[一二三四五六七八九十百]+|水品|水底|水爲)"
+)
+TEA_PLACE_PRE = re.compile(r"(?:在|去|距|至|於)[^。；\n]{0,10}(?:里|步)[，、]?$")
 
 
 def check_tea(p: dict, t: str, m: re.Match) -> bool:
@@ -474,6 +508,14 @@ def check_tea(p: dict, t: str, m: re.Match) -> bool:
     pre, post = _ctx(t, m, 10, 8)
     cp = _cpost(t, m, 14)
     if term not in ("茶馬", "茶事") and TEA_PLACE_BAD.match(cp):
+        return True
+    if term == "茶" and TEA_CODEX_WATER_POST.match(cp):
+        return True
+    if term in ("出茶", "產茶", "産茶") and re.sub(r"^[，、。]", "", post).startswith("不可食"):
+        return True
+    if term == "茶" and pre.endswith("布帛、") and post.startswith("米"):
+        return True
+    if term == "茶場" and TEA_PLACE_PRE.search(pre):
         return True
     if term == "茶":
         ok = (
@@ -501,13 +543,35 @@ SALT_TERMS = [
     "煮鹽", "煎鹽", "產鹽", "産鹽", "出鹽", "採鹽", "榷鹽",
 ]
 SALT_RE = _make_re(SALT_TERMS, "鹽")
-SALT_PLACE_BAD = re.compile(r"^[官亭瀆縣溪山嶺橋坊驛洞巖岩寺院庵觀]")
+SALT_PLACE_BAD = re.compile(r"^[官亭瀆縣溪山嶺橋坊驛洞巖岩寺院庵觀神]")
+# 第2次監査で判断を確定:
+#  - 「魚鹽之利／之饒／之聚／爲業／爲生／自給」「魚鹽、布帛之產」は汎用の経済・物産修辞なので除外。
+#  - 「鹽鐵使」は官名、「論鹽法書／范成大鹽法奏」「洪邁鹽倉記」は書名・奏議名なので除外。
+#  - 「鹽井神」は祠神名。建昌軍の「憫鹽課」は詩句中の比喩。
+#  - 鹽泉・鹽井の実在記事（黔州の左右鹽、南平軍の岸側流出鹽泉、雲安軍の傘子鹽）は残す。
+SALT_GENERIC_POST = re.compile(
+    r"^(?:之利|之饒|之聚|之產|爲業|爲生|自給|、?布|果布)",
+)
+SALT_TITLE_PRE = re.compile(r"(?:范成大|論)$")
 
 
 def check_salt(p: dict, t: str, m: re.Match) -> bool:
     term = m.group(0)
     pre, post = _ctx(t, m, 12, 10)
     cp = _cpost(t, m, 14)
+    if cp.startswith("神") and term in ("鹽井", "鹽泉", "鹽池", "鹽場"):
+        return True
+    if term == "鹽鐵" and cp.startswith("使"):
+        return True
+    if term == "鹽倉" and cp.startswith("記"):
+        return True
+    if term == "鹽法" and SALT_TITLE_PRE.search(pre) and cp.startswith(("書", "奏")):
+        return True
+    if term == "鹽課" and pre.endswith("憫"):
+        return True
+    if term == "鹽" and pre.endswith("魚"):
+        if SALT_GENERIC_POST.match(cp.lstrip("。、， \n")):
+            return True
     if term == "鹽":
         ok = (
             re.search(r"(煮|煎|產|産|出|採|榷|魚|傘子)[^。；，、\n]{0,2}$", pre)
@@ -553,9 +617,12 @@ MED_RE = _make_re(MED_TERMS, "藥")
 MED_BAD_POST = re.compile(
     r"^(?:神|山|嶺|溪|洞|巖|岩|寺|院|觀|庵|橋|亭|坊|井|泉|池|岡|崗|峯|峰|坡|堆|源|碑|記|"
     r"賦|詩|文|杯|村|鎮|鎭|驛|縣|城|門|溝|港|寨|隘|市|江|川|殿|壇|臺|樓|閣|堂|齋|宮|廟|"
-    r"祠|墓|宅|里|鄉|戍|關|峽|谷|原|野|田|壤|譜|爲之|慈|槽)"
+    r"祠|墓|宅|里|鄉|戍|關|峽|谷|原|野|田|壤|譜|爲之|慈|槽|島)"
 )
 MED_BAD_PRE = re.compile(r"(曰|名|號|稱|為|謂|作|如|似|若|宛若|猶|類|同|與)[^。；，、\n]{0,2}$")
+# 第2次監査: 井欄の材（旃檀香）、古詩の香薬名（鬱金）、詩句（良藥・煉藥・靈藥）、
+# 山地名（木瓜島・黃連小亞山）。仙伝・道士記事の採藥は固定正当例（嘉定府）を含むため残す。
+MED_POEM_PRE = re.compile(r"(?:博山爐|百和香)[^。；\n]{0,4}$")
 
 
 def check_medicine(p: dict, t: str, m: re.Match) -> bool:
@@ -572,7 +639,21 @@ def check_medicine(p: dict, t: str, m: re.Match) -> bool:
         return True
     if MED_BAD_POST.match(cp) and term not in allowed_place:
         return True
+    if term == "木瓜" and re.match(r"^[。、，]?島", cp):
+        return True
     if term not in allowed_place and (PLACE_RE.match(cp) or _is_topo(cp, natural_only=True)):
+        return True
+    if term == "檀香" and pre.endswith("旃"):
+        return True
+    if term == "鬱金" and MED_POEM_PRE.search(pre):
+        return True
+    if term == "良藥" and pre.endswith("漢武求"):
+        return True
+    if term == "煉藥" and pre.endswith("仙翁"):
+        return True
+    if term == "靈藥" and pre.endswith("或是結"):
+        return True
+    if term == "黃連" and cp.startswith("、") and _is_topo(cp[1:], natural_only=True):
         return True
     if term not in allowed_place and re.match(r"^[^。；，、\n]{0,2}(?:同|氣|香銷)", post):
         return True
@@ -597,12 +678,19 @@ FAUNA_BAD_POST = re.compile(
     r"革|像|車|馬|笏|床|棋|戲|形|勢|類|之|而|不|無|非|如|似|若|者|也|焉|矣|縣|郡|池|"
     r"泉|潭|湖|洲|浦|門|塘|臺|樓|閣|軒|堂|齋|宮|殿|廟|祠|墓|宅|里|鄉|村|鎮|鎭|戍|關|"
     r"峽|谷|原|野|峰|峯|井|源|灘|磯|坡|堆|尖|岡|崗|臼|杯|賦|書|公|人|士|事|疁|慶|石|"
-    r"田|川|眞|真|赤)"
+    r"田|川|眞|真|赤|塔|故居|跡|穴)"
 )
 FAUNA_BAD_PRE_SIM = re.compile(r"(如|似|若|類|猶|形|狀)[^。；，、\n]{0,2}$")
 FAUNA_BAD_PRE_OBJ = re.compile(
-    r"(畫|雕|鐫|刻|塑|鑄|繪|繡|泥|紙|布|燈|石|木|金|銅|鐵|土|玉)[^。；，、\n]{0,1}$"
+    r"(畫|雕|鐫|刻|塑|鑄|繪|繡|泥|紙|布|燈|石|木|金|銅|鐵|土|玉|舞|騎)[^。；，、\n]{0,1}$"
 )
+# 第2次監査: 壁畫の五禽（郢州五客堂）、詩中の禽獣（興化軍）、
+# 瑞応表現（白虎仁）、経書・賦の嘉魚引用（毛詩・左思・左太沖）。
+FAUNA_PAINT_CTX = re.compile(r"畫五禽|五禽於壁")
+FAUNA_POEM_TERMS = ("蛟龍", "巨蟒", "猛虎")
+FAUNA_POEM_CTX = re.compile(r"(?:詩|賦)[云曰]|題詩")
+FAUNA_JIAYU_CITE_PRE = re.compile(r"(?:左思|左太沖|左太冲)(?:稱|賦|賦云|云)?[：:]?$")
+FAUNA_JIAYU_MAOSHI = re.compile(r"^[、，]?毛詩")
 FAUNA_SINGLE = re.compile(
     r"(多|有|產|産|出|貢|獻|馴|養|獲|生|棲|群|無數|甚多|尤多|頗多)[^。；，、\n]{0,1}$"
 )
@@ -615,11 +703,24 @@ def check_fauna(p: dict, t: str, m: re.Match) -> bool:
     term = m.group(0)
     pre, post = _ctx(t, m, 12, 10)
     cp = _cpost(t, m, 14)
+    wide = _plain(t[max(0, m.start() - 40):min(len(t), m.end() + 30)])
+    before40_raw = t[max(0, m.start() - 40):m.start()]
     if FAUNA_BAD_POST.match(cp):
         return True
     if FAUNA_BAD_PRE_SIM.search(pre) or FAUNA_BAD_PRE_OBJ.search(pre):
         return True
+    if FAUNA_PAINT_CTX.search(wide):
+        return True
+    if term in FAUNA_POEM_TERMS:
+        cue = list(FAUNA_POEM_CTX.finditer(before40_raw))
+        # 直前に別項目の〔…〕注記・見出しが挟まる場合は前項目の詩句文脈を拾わない。
+        if cue and not re.search(r"[〔〕]", before40_raw[cue[-1].start():]):
+            return True
+    if term == "嘉魚" and (FAUNA_JIAYU_CITE_PRE.search(pre) or FAUNA_JIAYU_MAOSHI.match(cp)):
+        return True
     if term == "白虎" and re.search(r"豪族|嚴白虎|白虎士|白虎人|白虎事", pre + term + post[:2]):
+        return True
+    if term == "白虎" and post.startswith("仁"):
         return True
     if term == "白象" and post.startswith("。"):
         return True

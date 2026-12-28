@@ -52,8 +52,10 @@
 7. **主題図（物産・鉱物・文学・人物など9テーマ）**
    - 文脈手がかり語（産・出・貢・坑・場・冶・茶場・茶焙・鹽井・藥材・虞衡志の動植物名など）で原文から抽出する5テーマ（鉱物・金石／茶／塩／薬・香／奇鳥・珍獣）と、十二子目の収録字数を集計する4テーマ（景物・古跡／文学／人物・官吏／仙釋・寺観）を用意。
    - 府州ごとの該当件数・字数を平方根比例の円サイズと濃淡で表示し、主題ピルで切替。ホバーで内訳、詳細カード上部にはテーマ根拠ボックス（値・内訳・根拠原文スニペットまたは代表景物名・該当なし注記）を表示する。
-   - 抽出前処理では注記括弧〔〕・OCR記号丨を正規化し、直後文脈は注記を読み飛ばして判定する。鉱物は地名接尾辞（山・嶺・溪・寺など）と鉱業語（坑・場・冶・穴など）を分離し、仏像・器物・金銀装飾品・容器内の宝物・比喩（如・似・若など）・詩文の金属比喩などを除外する。茶・塩は単一文字語の前後文脈を分離判定し、薬・香は地名・時季語（「半夏有泉」等）・仏像・比喩などを除外する。動植物は像・画・地名・比喩・神名などを除外する。
-   - 抽出はキーワードと文脈による簡易な計量的手法であり、全件を人文学的に校訂したものではない。根拠スニペットと原文タブを併用して確認する前提の探索ツールである。文脈除外規則の詳細・修正前後の受理ヒット全件は `scripts/04_build_map_layers.py` と `docs/theme_extraction_regression_2026-12-28.md`（JSON: 同 `.json`）を参照。
+   - 抽出前処理では注記括弧〔〕・OCR記号丨を正規化し、直後文脈は注記を読み飛ばして判定する。鉱物は地名接尾辞（山・嶺・溪・寺など）と鉱業語（坑・場・冶・穴など）を分離し、仏像・器物・金銀装飾品・容器内の宝物・比喩（如・似・若など）・詩文の金属比喩などを除外する。第2次監査では寄進・宝飾用途（菩薩像・設齋）・旱魃祈雨の儀礼鉄器・「非人力」の自然銅伝説・「意其金」の推測・堰名・山險比喩・固有名詞（武金坑・錫穴）・OCR分断「金銀星」などを文脈限定で追加除外した。
+   - 茶は『茶經』の水域順位（天下第○水・水品・水底等）を茶史記事（「建州茶，陸羽茶經尚未知之」等）と区別して除外し、「出茶不可食」・鹽戶折償の「茶米」・山地見出しの「茶場」・龍焙泉／龍焙監を限定除外する（建寧府の龍焙・貢茶・造茶之法や宜茶・紫筍茶は保持）。塩は魚鹽之利／之饒／之聚／之產／爲業／爲生／自給／果布・魚鹽布帛之產の汎用経済修辞、鹽鐵使（官名）、論鹽法書・范成大鹽法奏・洪邁鹽倉記（書名・奏名）、鹽井神（神名）、詩中の憫鹽課を除外し、鹽泉・傘子鹽・鹽城監などは保持する。
+   - 薬・香は地名・時季語（「半夏有泉」等）・仏像・比喩などに加え、旃檀香の井欄・古詩の鬱金・詩句（漢武求良藥・仙翁煉藥・或是結靈藥）・山地名（木瓜島・黃連小亞山）を限定除外する。仙伝・道士系の採藥・煉藥・丹藥・靈藥伝承は固定正当例（嘉定府「採藥」等）を含め原則保持する。動植物は像・画・地名・比喩・神名などに加え、塔・故居・虎跡・穴、舞白鶴・騎白鹿、壁畫五禽、詩中の蛟龍・巨蟒・猛虎、白虎仁、毛詩・左思・左太沖賦の嘉魚引用を限定除外し、潮州鱷魚・貴州嘉魚・遂寧府白鹿などは保持する。
+   - 抽出はキーワードと文脈による簡易な計量的手法であり、全件を人文学的に校訂したものではない。根拠スニペットと原文タブを併用して確認する前提の探索ツールである。文脈除外規則の詳細・修正前後の受理ヒット全件は `scripts/04_build_map_layers.py`、第1次 `docs/theme_extraction_regression_2026-12-28.md`（JSON: 同 `.json`）、第2次 `docs/theme_extraction_regression_2026-12-28_round2.md`（JSON: 同 `.json`）を参照。
 
 ---
 
@@ -193,8 +195,10 @@
 │   ├── 04_build_map_layers.py   # 山川・ルート・主題図データ生成（キュレーション＋原文抽出）
 │   └── ftp_upload_yudi.py       # FTPデプロイ用スクリプト
 ├── docs/
-│   ├── theme_extraction_regression_2026-12-28.md   # 主題図抽出ルール監査・回帰レポート
-│   └── theme_extraction_regression_2026-12-28.json # 同上（追加/除外ヒット全件・代表府州・正当例逆確認）
+│   ├── theme_extraction_regression_2026-12-28.md          # 主題図抽出ルール監査・回帰レポート（第1次）
+│   ├── theme_extraction_regression_2026-12-28.json        # 同上（追加/除外ヒット全件・代表府州・正当例逆確認）
+│   ├── theme_extraction_regression_2026-12-28_round2.md   # 第2次監査・回帰レポート
+│   └── theme_extraction_regression_2026-12-28_round2.json # 同上（第2次差分・除外全件・固定34件逆確認）
 ├── notebooks/                   # （作業用・現在空）
 └── README.md
 ```
@@ -255,8 +259,8 @@ python scripts/ftp_upload_yudi.py
 5. **地図レイヤー・主題図生成（`04_build_map_layers.py`）**
    - キュレーション地理データ（桂江・靈渠、山川名21、山脈21〔五嶺・武夷山・天台山・廬山など〕、大運河1、官道7、海路1、人物足跡4）の経由府州IDを `yudi_prefectures.json` の座標へ解決し、`data/yudi_geo_layers.json` と `js/yudi_geo_layers.js` を出力。
    - 原文抽出型5テーマ（鉱物・金石／茶／塩／薬・香／奇鳥・珍獣）は `府州沿革・縣沿革・風俗形勝・景物上・景物下・古跡` を対象に、キーワード＋文脈手がかり語（産・出・貢・坑・場・冶など）と偽陽性除外規則で出現件数を集計。字数型4テーマ（景物・古跡／文学／人物・官吏／仙釋・寺観）は `section_chars` を合算し、代表景物名・仙釋名を原文見出しから抽出。
-   - 抽出前処理は `_plain`（〔〕・丨等の正規化）、`_ctx`（前後文脈）、`_cpost`（注記読み飛ばし後の直後文脈）を共通利用。鉱物は `TOPO_*` で山・溪・寺などの地名接尾辞を判定し、`MIN_ARTIFACT_TARGET`・`MIN_BAD_PRE`・`MIN_BAD_POST`・`MIN_PAIR_OBJ`・`MIN_WUXING_POST`・`MIN_CONTAINER_PRE` で仏像・器物・容器内宝物・詩文比喩・五行などを除外。茶は単一「茶」の前後判定と `TEA_PLACE_BAD`、塩は塩田・塩井・塩課等の前後判定・`SALT_PLACE_BAD` と「鹽城監」保持、薬は `MED_BAD_POST`・`MED_BAD_PRE` と単一「藥」拒否、動植物は `FAUNA_BAD_POST`・単一語の前後判定を用いる。
-   - 監査手順は「①テーマ別の上位偏り確認 →②全受理ヒットの根拠スニペット確認 →③偽陽性の文脈類型を除外し、正当例・単一文字語の受理側を確認 →④固定代表府州と固定正当例キーワードで偽陰性を逆確認 →⑤修正前後スナップショットを突き合わせ、件数・府州数・追加/除外全件をJSON/Markdown出力」。2026-12-28 実施分は5テーマ計772件→654件（追加43件・除外161件）で、結果を `docs/theme_extraction_regression_2026-12-28.md` / `.json` に保存した。
+   - 抽出前処理は `_plain`（〔〕・丨等の正規化）、`_ctx`（前後文脈）、`_cpost`（注記読み飛ばし後の直後文脈）を共通利用。鉱物は `TOPO_*` で山・溪・寺などの地名接尾辞を判定し、`MIN_ARTIFACT_TARGET`・`MIN_BAD_PRE`・`MIN_BAD_POST`・`MIN_PAIR_OBJ`・`MIN_WUXING_POST`・`MIN_CONTAINER_PRE` に加え第2次の `MIN_DEVOTION_POST`・`MIN_RITUAL_POST`・`MIN_NONHUMAN_POST`・`MIN_LEGEND_POST`・`MIN_WEIR_POST`・`MIN_MAJIA_POST`・`MIN_SPLIT_XING` などで仏像・器物・容器内宝物・詩文比喩・五行・寄進宝飾・祈雨儀礼・伝説・堰名・固有名詞を除外。茶は単一「茶」の前後判定と `TEA_PLACE_BAD`（泉・監を含む）・`TEA_CODEX_WATER_POST`・`TEA_PLACE_PRE`、塩は塩田・塩井・塩課等の前後判定・`SALT_PLACE_BAD`（神を含む）と「鹽城監」保持・`SALT_GENERIC_POST`・`SALT_TITLE_PRE`、薬は `MED_BAD_POST`・`MED_BAD_PRE`・`MED_POEM_PRE` と単一「藥」拒否、動植物は `FAUNA_BAD_POST`・単一語の前後判定・`FAUNA_PAINT_CTX`・`FAUNA_POEM_CTX`・`FAUNA_JIAYU_CITE_PRE`・`FAUNA_JIAYU_MAOSHI` を用いる。
+   - 監査手順は「①テーマ別の上位偏り確認 →②全受理ヒットの根拠スニペット確認 →③偽陽性の文脈類型を除外し、正当例・単一文字語の受理側を確認 →④固定代表府州と固定正当例キーワードで偽陰性を逆確認 →⑤修正前後スナップショットを突き合わせ、件数・府州数・追加/除外全件をJSON/Markdown出力」。2026-12-28 の第1次は5テーマ計772件→654件（追加43件・除外161件）、第2次は654件→581件（追加0件・除外73件）で、固定正当例34件は第2次も全件 `found: true`。結果を第1次 `docs/theme_extraction_regression_2026-12-28.md` / `.json`、第2次 `docs/theme_extraction_regression_2026-12-28_round2.md` / `.json` に保存した。
    - `data/yudi_themes.json` と `js/yudi_themes_data.js` を出力（各府州に値・内訳・根拠スニペット最大4件または代表項目を保持）。
 6. **デプロイ（`ftp_upload_yudi.py`）**
    - 環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS` / `FTP_PORT` を用いて `/public_html/hobby/史書/輿地紀勝` へ `index.html`・`css/`・`js/`・`assets/`・`geojson/`・`data/`・`scripts/` をアップロード（`data/raw_chapters`・`原文`・`__pycache__` は対象外）。
@@ -297,7 +301,7 @@ python scripts/ftp_upload_yudi.py
   - `canalRoutes` / `roadRoutes` / `seaRoutes` / `personRoutes`：ルート（`id`・`name`・`short_label`・`kind`・`label`・`label_coord`・`label_rot`・`note`・`points[{name,coord,pref_id?}]`・人物は `color`）。
 - `yudi_themes.json`（および `js/yudi_themes_data.js`）：`meta`（`extract_sections`・`theme_count`）と `themes[]`。
   - 共通：`id`・`name`・`short`・`icon`・`color`・`mode`（`hits`／`chars`）・`unit`・`description`・`total`・`prefecture_count`・`top`・`counts`（府州ID → 項目）。
-  - `mode="hits"`：`counts[id] = {value, breakdown{語:件数}, hits[{term,section,snippet}]}`（根拠スニペット最大4件）。5テーマは `minerals`（91府州・235件）／`tea`（29・66）／`salt`（35・122）／`medicine`（58・81）／`fauna`（79・150）。
+  - `mode="hits"`：`counts[id] = {value, breakdown{語:件数}, hits[{term,section,snippet}]}`（根拠スニペット最大4件）。5テーマは `minerals`（87府州・221件）／`tea`（24・56）／`salt`（28・101）／`medicine`（53・74）／`fauna`（75・129）。
   - `mode="chars"`：`counts[id] = {value, breakdown{子目:字数}, entries?}`。`antiquities`（166府州・717,309字）／`literature`（162・259,286）／`people`（162・245,344）／`xian`（139・79,503）。
 - `yudi_frontmatter.json`：序・提要・目録等（24件）。
 - `yudi_translations_ja.json`：`meta`（使用モデル・チャンク数・訳文字数）と `texts`（府州ID → `sections`: 子目キー→現代語訳、`buque`: 逸文索引→現代語訳）。
@@ -318,7 +322,7 @@ python scripts/ftp_upload_yudi.py
   - 補闕逸文は清人が群書の引文から輯録したもので、按語・出典注記を含みます。
   - 現代語訳は AI（DeepSeek V4.1 Flash／MartLLM）による機械翻訳をチャンク単位で生成・検証したものです。OCR由来の誤字・脱字、固有名詞の表記、〔 〕内の注記などに限界があるため、研究利用の際は必ず「▶原文を見る」から漢文原文を確認してください。
   - 座標は南宋府州治所の現代近似値（現代行政区画の中心）です。
-  - 主題図の件数・内訳は、原文に対するキーワード＋文脈手がかり語の簡易抽出（hits型）または十二子目の収録字数集計（chars型）による計量的指標です。2026-12-28 に文脈除外規則を強化し、監査・回帰確認の結果を `docs/theme_extraction_regression_2026-12-28.md` / `.json` に記録しました。それでも抽出規則は偽陽性・取りこぼしの双方を孕むため、個別の史実認定には根拠スニペット・原文タブ・校勘記等による確認が必要です。字数型の「代表景物名」等も原文見出しからの機械抽出で、欠落・表記揺れを含みます。
+  - 主題図の件数・内訳は、原文に対するキーワード＋文脈手がかり語の簡易抽出（hits型）または十二子目の収録字数集計（chars型）による計量的指標です。2026-12-28 に第1次・第2次の文脈除外規則を強化し、5テーマ計は772件→654件→581件となりました。監査・回帰確認の結果は第1次 `docs/theme_extraction_regression_2026-12-28.md` / `.json`、第2次 `docs/theme_extraction_regression_2026-12-28_round2.md` / `.json` に記録しています。それでも抽出規則は偽陽性・取りこぼしの双方を孕むため、個別の史実認定には根拠スニペット・原文タブ・校勘記等による確認が必要です。字数型の「代表景物名」等も原文見出しからの機械抽出で、欠落・表記揺れを含みます。
 
 ---
 

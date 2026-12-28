@@ -1,0 +1,1955 @@
+{
+ "generated_at": "2026-12-28",
+ "round": 2,
+ "baseline": "第1次修正後（5テーマ計654件）",
+ "after": "第2次修正後（5テーマ計581件）",
+ "themes": {
+  "minerals": {
+   "before_total": 235,
+   "after_total": 221,
+   "delta": -14,
+   "before_prefecture_count": 91,
+   "after_prefecture_count": 87,
+   "added_count": 0,
+   "removed_count": 14,
+   "top_before": [
+    "饒州",
+    "桂陽軍",
+    "信州",
+    "梧州",
+    "安吉州",
+    "池州",
+    "紹興府",
+    "慶元府"
+   ],
+   "top_after": [
+    "饒州",
+    "桂陽軍",
+    "信州",
+    "梧州",
+    "安吉州",
+    "池州",
+    "紹興府",
+    "寧國府"
+   ],
+   "added": [],
+   "removed": [
+    {
+     "pref": "慶元府",
+     "section": "景物下",
+     "term": "銅",
+     "snippet": "。夏侯曾先地志云：上有石井，末有銅，并皆非人力。〕〔所能與。旁有石"
+    },
+    {
+     "pref": "台州",
+     "section": "景物下",
+     "term": "金",
+     "snippet": "在黃巖縣南四十五里。崖石俱赤，有金銀。〕〔星，世傳仙人煉丹於此，故"
+    },
+    {
+     "pref": "台州",
+     "section": "景物下",
+     "term": "銀",
+     "snippet": "黃巖縣南四十五里。崖石俱赤，有金銀。〕〔星，世傳仙人煉丹於此，故名"
+    },
+    {
+     "pref": "通州",
+     "section": "景物上",
+     "term": "金",
+     "snippet": "焚，以金寶投井中。故老〕大〔傳有金擣石，今風雨夜有光燭天，意其金丨"
+    },
+    {
+     "pref": "澧州",
+     "section": "古跡",
+     "term": "銅",
+     "snippet": "陽縣南六十里長樂鄉。有宋王廟，有銅昏堰，皆以銅治爲之，今畝收三十鍾"
+    },
+    {
+     "pref": "荆門軍",
+     "section": "景物下",
+     "term": "鐵",
+     "snippet": "谷、〔在當陽縣沮水北，山谷間有四鐵塊。〕〔頎然如人形。〕仙居寺、〔"
+    },
+    {
+     "pref": "均州",
+     "section": "景物上",
+     "term": "錫",
+     "snippet": "石蝦蟇，倉卒看之，與眞者不別。〕錫穴、〔左傳：楚潘崇伐麇，至于○○"
+    },
+    {
+     "pref": "房州",
+     "section": "風俗形勝",
+     "term": "金",
+     "snippet": "半天。〔袁崧記。〕山水之艱，有黄金二午馬鬛建鼓之險，〔華陽國志〕有"
+    },
+    {
+     "pref": "欽州",
+     "section": "景物下",
+     "term": "金",
+     "snippet": "天涯亭下有龍窟，〕〔丨〕〔頭出碎金。〕峯子嶺、〔在靈山縣，卽縣之主"
+    },
+    {
+     "pref": "嘉定府",
+     "section": "景物下",
+     "term": "金",
+     "snippet": "二十尺，送寺中。端拱中，內府出黃金三百兩，以飾菩薩像。景德中，內府"
+    },
+    {
+     "pref": "嘉定府",
+     "section": "景物下",
+     "term": "金",
+     "snippet": "，以飾菩薩像。景德中，內府又出黃金三千兩，設〕〔齋，及增修堂殿。徐"
+    },
+    {
+     "pref": "合州",
+     "section": "景物下",
+     "term": "金",
+     "snippet": "巖、〔在銅梁山。馮時行有詩。〕武金坑、〔圖經：銅梁縣，治丨丨丨。又"
+    },
+    {
+     "pref": "懷安軍",
+     "section": "景物上",
+     "term": "金",
+     "snippet": "。〕〔舊俗相傳號金龜山，地多小龜金。〕中〔色。〕江、〔輿地廣記：在"
+    },
+    {
+     "pref": "梁山軍",
+     "section": "古跡",
+     "term": "鐵",
+     "snippet": "形大而〕〔聲宏震十五里許。又有巨鐵，紫色，歲旱，禱雨，以火燒之，若"
+    }
+   ]
+  },
+  "tea": {
+   "before_total": 66,
+   "after_total": 56,
+   "delta": -10,
+   "before_prefecture_count": 29,
+   "after_prefecture_count": 24,
+   "added_count": 0,
+   "removed_count": 10,
+   "top_before": [
+    "建寧府",
+    "蘄州",
+    "安吉州",
+    "興元府",
+    "常州",
+    "南康軍",
+    "雅州",
+    "嚴州"
+   ],
+   "top_after": [
+    "建寧府",
+    "安吉州",
+    "興元府",
+    "常州",
+    "蘄州",
+    "雅州",
+    "南康軍",
+    "嚴州"
+   ],
+   "added": [],
+   "removed": [
+    {
+     "pref": "南康軍",
+     "section": "景物下",
+     "term": "茶",
+     "snippet": "水如簾，布巖而下者三十餘派。陸羽茶經，其水爲天下第一。錢聞詩詩云："
+    },
+    {
+     "pref": "江州",
+     "section": "景物下",
+     "term": "茶",
+     "snippet": "。〕〔東北十里，發自廬山。陸鴻漸茶經，嘗第其水爲天下第一。〕臙脂港"
+    },
+    {
+     "pref": "通州",
+     "section": "風俗形勝",
+     "term": "茶",
+     "snippet": "年錄。〕通州鹽戶納鹽，舊以布帛、茶米等折償其直，〔長編云：開寶七年"
+    },
+    {
+     "pref": "蘄州",
+     "section": "景物上",
+     "term": "茶",
+     "snippet": "鳳山之陰，爲逸少澤筆之井。蘭溪於茶經之品第三藏諸水底出，則隨溪流，"
+    },
+    {
+     "pref": "蘄州",
+     "section": "景物下",
+     "term": "茶場",
+     "snippet": "仙洞〕天書崖、〔在州東二十五里，茶場。〕天柱峰、〔在黃梅縣北四十里。"
+    },
+    {
+     "pref": "蘄州",
+     "section": "景物下",
+     "term": "茶",
+     "snippet": "、〔在蘄水縣北七里鳳棲山下。陸羽茶經以爲天下第三泉。〕蘭溪水、〔在"
+    },
+    {
+     "pref": "郴州",
+     "section": "景物上",
+     "term": "茶",
+     "snippet": "圓泉、〔在永興縣南十五里。陸羽著茶經，定水品，張又新益爲二十丨丨第"
+    },
+    {
+     "pref": "建寧府",
+     "section": "景物下",
+     "term": "龍焙",
+     "snippet": "。潭東有巨石數十丈，狀如龍形。〕龍焙泉、〔苕溪漁隱云：丨丨丨卽御。〕"
+    },
+    {
+     "pref": "邵武軍",
+     "section": "景物下",
+     "term": "龍焙",
+     "snippet": "〔九域志〕龍圖石、〔在泰甯縣。〕龍焙監、〔建州建安縣南鄉，秦漢溪〕〔"
+    },
+    {
+     "pref": "石泉軍",
+     "section": "景物下",
+     "term": "出茶",
+     "snippet": "北一百七十里。又有松嶺山，山上雖出茶，不可食。〕 松嶺關、 〔故毛文"
+    }
+   ]
+  },
+  "salt": {
+   "before_total": 122,
+   "after_total": 101,
+   "delta": -21,
+   "before_prefecture_count": 35,
+   "after_prefecture_count": 28,
+   "added_count": 0,
+   "removed_count": 21,
+   "top_before": [
+    "隆州",
+    "通州",
+    "富順監",
+    "大寧軍",
+    "泰州",
+    "長寧軍",
+    "楚州",
+    "欽州"
+   ],
+   "top_after": [
+    "隆州",
+    "富順監",
+    "泰州",
+    "通州",
+    "長寧軍",
+    "大寧軍",
+    "楚州",
+    "欽州"
+   ],
+   "added": [],
+   "removed": [
+    {
+     "pref": "嘉興府",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "記〕介二大府，旁接三江，擅湖海魚鹽。之利，號澤國秔稻之郷。土膏沃饒"
+    },
+    {
+     "pref": "嘉興府",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "縣學記。〕負海控江，土爲上腴，魚鹽之饒，版圖之盛，視他邑不若也。〔"
+    },
+    {
+     "pref": "安吉州",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "有魚鹽、布帛、秔稻之產。人性敏柔而惠。"
+    },
+    {
+     "pref": "安吉州",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "性敏柔而惠。〔三朝國史志云：有魚鹽布。帛秔稻之產，人性敏柔而惠，尙"
+    },
+    {
+     "pref": "江陰軍",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "富商大賈，丨1丨丨，夷蠙海錯、魚鹽果布之屬丨丨丨。故。〕〔居民富饒"
+    },
+    {
+     "pref": "慶元府",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "之物，頗充於中藏云〔三朝史志〕魚鹽之聚。〔晏亨復記。〕衆樂亭居南湖"
+    },
+    {
+     "pref": "建昌軍",
+     "section": "景物下",
+     "term": "鹽課",
+     "snippet": "之云：不馳幹𨽾擾租輸，更秉公心憫鹽課。何鄕格慮不手斂，有地宿姦皆膽破"
+    },
+    {
+     "pref": "通州",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "，無絲粟之饒；其民苦窳而貧，有魚鹽之利。〔大觀四年，郡守。〕 通〔"
+    },
+    {
+     "pref": "通州",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "控江，南通閩粤，北通齊魯，民以魚鹽爲業，〔俞授能，徽宗時，上殿劄子"
+    },
+    {
+     "pref": "通州",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "北瀕〕〔海，士大夫罕至民居，以魚鹽自給，不爲盜賊，訟稀事簡，仕宦者"
+    },
+    {
+     "pref": "桂陽軍",
+     "section": "府州沿革",
+     "term": "鹽鐵",
+     "snippet": "。〕憲〔平陽、晉興六縣。〕宗時，鹽鐵使李巽請卽平陽縣置桂陽監，〔元和"
+    },
+    {
+     "pref": "桂陽軍",
+     "section": "縣沿革",
+     "term": "鹽鐵",
+     "snippet": "桂陽志云：縣隸郴州。唐憲宗朝，因鹽鐵使李巽之請，卽其縣置桂陽監。天祐"
+    },
+    {
+     "pref": "廣州",
+     "section": "風俗形勝",
+     "term": "鹽倉",
+     "snippet": "廣潟，牢盆取贏，又百佗郡。〔洪邁鹽倉記〕番禺大府，節制五嶺，秦漢已來"
+    },
+    {
+     "pref": "廣州",
+     "section": "古跡",
+     "term": "鹽",
+     "snippet": "東筦縣。海中有三十六嶼，居民以魚鹽爲生。朝。〕〔野雜記云：大奚山者"
+    },
+    {
+     "pref": "循州",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "郡者，漢之名部，越之沃野，地近魚鹽之饒，士多江海之樂，故其資奉易足"
+    },
+    {
+     "pref": "英德府",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "〔圖經〕地接南海，舟楫所通，有魚鹽之利。故富家樂商販，經本業，貧者"
+    },
+    {
+     "pref": "靜江府",
+     "section": "風俗形勝",
+     "term": "鹽法",
+     "snippet": "祠堂記〕二廣爲天子南庫，〔范成大鹽法奏〕廣右乃炎方形勝要害之處。〔范"
+    },
+    {
+     "pref": "靜江府",
+     "section": "風俗形勝",
+     "term": "鹽法",
+     "snippet": "炎方形勝要害之處。〔范成〕〔大論鹽法書〕經略使司與安南都䕶府埓，〔見"
+    },
+    {
+     "pref": "汀州",
+     "section": "風俗形勝",
+     "term": "鹽",
+     "snippet": "，民生尙武，〔鄞江島志〕居者安魚鹽之利，山居者任耕織之勞。〔鄞江志"
+    },
+    {
+     "pref": "富順監",
+     "section": "古跡",
+     "term": "鹽井",
+     "snippet": "皆士元也。〕金川廟〔九域志云：葢鹽井神也。僞蜀封爲金川王。圖經云：惠"
+    },
+    {
+     "pref": "大寧軍",
+     "section": "府州沿革",
+     "term": "鹽鐵",
+     "snippet": "，縣有鹽官，縣有鹽官。其後劉晏爲鹽鐵使，以嘉興及大昌等爲十監，歲得錢"
+    }
+   ]
+  },
+  "medicine": {
+   "before_total": 81,
+   "after_total": 74,
+   "delta": -7,
+   "before_prefecture_count": 58,
+   "after_prefecture_count": 53,
+   "added_count": 0,
+   "removed_count": 7,
+   "top_before": [
+    "瓊州",
+    "襄陽府",
+    "紹興府",
+    "袁州",
+    "永康軍",
+    "台州",
+    "徽州",
+    "鄂州"
+   ],
+   "top_after": [
+    "瓊州",
+    "襄陽府",
+    "紹興府",
+    "永康軍",
+    "台州",
+    "徽州",
+    "袁州",
+    "鄂州"
+   ],
+   "added": [],
+   "removed": [
+    {
+     "pref": "安吉州",
+     "section": "景物下",
+     "term": "檀香",
+     "snippet": "此寺神異，取水洗之，卽愈，因賜旃檀香作井欄。〕八子堆、〔在烏程縣西北"
+    },
+    {
+     "pref": "瑞州",
+     "section": "景物上",
+     "term": "靈藥",
+     "snippet": "。頗疑古仙翁，藏丹在其根。或是結靈藥，百尺有伏黿。終隨風雷化，不死何"
+    },
+    {
+     "pref": "袁州",
+     "section": "景物上",
+     "term": "木瓜",
+     "snippet": "元中，刺史鄭審開。池上有故城潭、木瓜。〕〔島薔薇州，柳堤釣磯。〕西陂"
+    },
+    {
+     "pref": "盱眙軍",
+     "section": "景物下",
+     "term": "鬱金",
+     "snippet": "，因名。古詩云：博山爐中百和香，鬱金蘇合與丨丨。〕玻瓈泉、〔在第〕〔"
+    },
+    {
+     "pref": "漳州",
+     "section": "景物上",
+     "term": "煉藥",
+     "snippet": "問琵琶。從來天子封侯廟，元是仙翁煉藥家。十二面〕〔峰騰虎豹一雙流，水"
+    },
+    {
+     "pref": "蓬州",
+     "section": "景物下",
+     "term": "良藥",
+     "snippet": "大宛，一嘶洞府已千年。區區漢武求良藥，卻是閑中駿骨仙。〕樂龍山、〔元"
+    },
+    {
+     "pref": "黔州",
+     "section": "景物下",
+     "term": "黃連",
+     "snippet": "亞山、〔在黔江縣東北四十二里。〕黃連、小亞山、〔在黔江縣東北四十九里"
+    }
+   ]
+  },
+  "fauna": {
+   "before_total": 150,
+   "after_total": 129,
+   "delta": -21,
+   "before_prefecture_count": 79,
+   "after_prefecture_count": 75,
+   "added_count": 0,
+   "removed_count": 21,
+   "top_before": [
+    "鬱林州",
+    "潮州",
+    "郢州",
+    "梧州",
+    "嘉定府",
+    "英德府",
+    "懷安軍",
+    "興元府"
+   ],
+   "top_after": [
+    "鬱林州",
+    "潮州",
+    "梧州",
+    "臨安府",
+    "贛州",
+    "廣州",
+    "英德府",
+    "貴州"
+   ],
+   "added": [],
+   "removed": [
+    {
+     "pref": "平江府",
+     "section": "古跡",
+     "term": "白鶴",
+     "snippet": "杯、銀樽。〕〔珠襦之寶以送之，舞白鶴於吳市，令萬隨。〕孫〔人觀，遂使"
+    },
+    {
+     "pref": "鎮江府",
+     "section": "景物下",
+     "term": "虎",
+     "snippet": "、〔在縣南五十里。其下石堂，内有虎跡，水涸。〕〔卽現。〕大圍橋、小"
+    },
+    {
+     "pref": "寧國府",
+     "section": "景物下",
+     "term": "白鹿",
+     "snippet": "衆謂得杜牧。我適遊曲昭亭，林中騎白鹿。時趍丨丨丨，遇君亦休沐。〕肱亭"
+    },
+    {
+     "pref": "道州",
+     "section": "景物下",
+     "term": "虎",
+     "snippet": "龍。〕虎跡石、〔在營道縣南，上有虎跡。〕龍遙、水〔在營道縣北。白出"
+    },
+    {
+     "pref": "郢州",
+     "section": "景物下",
+     "term": "孔雀",
+     "snippet": "嘗畫五禽於壁間，以鶴爲仙。〕〔客孔雀，南客鸚鵡，隴客鷺鷥，雪客白鷴閑"
+    },
+    {
+     "pref": "郢州",
+     "section": "景物下",
+     "term": "鸚鵡",
+     "snippet": "壁間，以鶴爲仙。〕〔客孔雀，南客鸚鵡，隴客鷺鷥，雪客白鷴閑。〕漢〔客"
+    },
+    {
+     "pref": "郢州",
+     "section": "景物下",
+     "term": "白鷴",
+     "snippet": "客孔雀，南客鸚鵡，隴客鷺鷥，雪客白鷴閑。〕漢〔客。〕臯亭、〔在解珮亭"
+    },
+    {
+     "pref": "英德府",
+     "section": "古跡",
+     "term": "鸚鵡",
+     "snippet": "壁橫。遙知紫翠間，古來仙釋并。〕鸚鵡塔〔唐咸通中，浛光。〕〔縣開元寺"
+    },
+    {
+     "pref": "惠州",
+     "section": "古跡",
+     "term": "白鶴",
+     "snippet": "民居官舍焚蕩無遺。〕唐〔獨畱東坡白鶴故居及六如亭，致奠而去。〕子西故"
+    },
+    {
+     "pref": "橫州",
+     "section": "景物上",
+     "term": "嘉魚",
+     "snippet": "淸江、〔在甯浦縣東十。〕〔五里有嘉魚穴。〕東山〔在甯浦縣南三十里。〕"
+    },
+    {
+     "pref": "橫州",
+     "section": "古跡",
+     "term": "鱷魚",
+     "snippet": "鱷水廟、〔在甯浦縣東八十里。旁有鱷魚穴，俗因立廟。〕崇儀廟。〔在新市"
+    },
+    {
+     "pref": "興化軍",
+     "section": "景物下",
+     "term": "蛟龍",
+     "snippet": "乃知此山千載前，洶湧尙作海渺瀰。蛟龍魚鼈占，窟宅，不省造。化能密移。"
+    },
+    {
+     "pref": "興化軍",
+     "section": "景物下",
+     "term": "巨蟒",
+     "snippet": "定，蟒已化爲石。後人題詩云：錦鱗巨蟒睛如電，鐵鉢禪翁心似灰。〕迎仙溪"
+    },
+    {
+     "pref": "興化軍",
+     "section": "景物下",
+     "term": "猛虎",
+     "snippet": "，甫徑寸，時迸異香。郭祥正詩云：猛虎至今循片石，異香時復降重巖。〕妙"
+    },
+    {
+     "pref": "嘉定府",
+     "section": "風俗形勝",
+     "term": "白虎",
+     "snippet": "漢。王喬升其北山，彭祖家其彭蒙，白虎仁於廣德，寶鼎見於江漑，〔華陽國"
+    },
+    {
+     "pref": "嘉定府",
+     "section": "景物上",
+     "term": "嘉魚",
+     "snippet": "嘉焉。順帝陽嘉二年，改名丨丨。〕嘉魚、〔毛詩：南有丨丨，蜀都。〕〔賦"
+    },
+    {
+     "pref": "雅州",
+     "section": "景物下",
+     "term": "嘉魚",
+     "snippet": "穴，出嘉魚，味鹹而美。左太沖賦：嘉魚出於丙穴。杜詩：魚知丙穴由來美。"
+    },
+    {
+     "pref": "懷安軍",
+     "section": "景物下",
+     "term": "鸚鵡",
+     "snippet": "從穴中出，人莫知。〕〔其所自。〕鸚鵡塔、〔在金堂縣三學山。唐正元十七"
+    },
+    {
+     "pref": "懷安軍",
+     "section": "景物下",
+     "term": "鸚鵡",
+     "snippet": "故物。又有聖〕〔燈、佛足、飛石、鸚鵡塔等。〕延祥觀、〔在金堂縣東十里"
+    },
+    {
+     "pref": "興元府",
+     "section": "景物下",
+     "term": "嘉魚",
+     "snippet": "入水，穴口向丙，故曰丙穴。左思稱嘉魚出。〕中〔於丙穴。〕梁山、〔寰宇"
+    },
+    {
+     "pref": "金州",
+     "section": "景物下",
+     "term": "嘉魚",
+     "snippet": "〕〔藥臼尙存，九域志有丨丨丨。〕嘉魚穴、〔寰宇記：在商州上津縣東北一"
+    }
+   ]
+  }
+ },
+ "char_themes": {
+  "antiquities": {
+   "total": 717309,
+   "prefecture_count": 166,
+   "changed": false
+  },
+  "literature": {
+   "total": 259286,
+   "prefecture_count": 162,
+   "changed": false
+  },
+  "people": {
+   "total": 245344,
+   "prefecture_count": 162,
+   "changed": false
+  },
+  "xian": {
+   "total": 79503,
+   "prefecture_count": 139,
+   "changed": false
+  }
+ },
+ "representative_prefectures": {
+  "饒州": {
+   "themes": {
+    "minerals": {
+     "before": 16,
+     "after": 16,
+     "delta": 0
+    },
+    "tea": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "桂陽軍": {
+   "themes": {
+    "minerals": {
+     "before": 14,
+     "after": 14,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 2,
+     "after": 0,
+     "delta": -2
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [
+    {
+     "theme": "salt",
+     "pref": "桂陽軍",
+     "section": "府州沿革",
+     "term": "鹽鐵",
+     "snippet": "。〕憲〔平陽、晉興六縣。〕宗時，鹽鐵使李巽請卽平陽縣置桂陽監，〔元和"
+    },
+    {
+     "theme": "salt",
+     "pref": "桂陽軍",
+     "section": "縣沿革",
+     "term": "鹽鐵",
+     "snippet": "桂陽志云：縣隸郴州。唐憲宗朝，因鹽鐵使李巽之請，卽其縣置桂陽監。天祐"
+    }
+   ],
+   "added": []
+  },
+  "信州": {
+   "themes": {
+    "minerals": {
+     "before": 12,
+     "after": 12,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "梧州": {
+   "themes": {
+    "minerals": {
+     "before": 10,
+     "after": 10,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 5,
+     "after": 5,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "南恩州": {
+   "themes": {
+    "minerals": {
+     "before": 3,
+     "after": 3,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "瓊州": {
+   "themes": {
+    "minerals": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 6,
+     "after": 6,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "襄陽府": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 5,
+     "after": 5,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "建寧府": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 10,
+     "after": 9,
+     "delta": -1
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    }
+   },
+   "removed": [
+    {
+     "theme": "tea",
+     "pref": "建寧府",
+     "section": "景物下",
+     "term": "龍焙",
+     "snippet": "。潭東有巨石數十丈，狀如龍形。〕龍焙泉、〔苕溪漁隱云：丨丨丨卽御。〕"
+    }
+   ],
+   "added": []
+  },
+  "隆州": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 17,
+     "after": 17,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "鬱林州": {
+   "themes": {
+    "minerals": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 7,
+     "after": 7,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "遂寧府": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "泉州": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "太平州": {
+   "themes": {
+    "minerals": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "嚴州": {
+   "themes": {
+    "minerals": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    },
+    "tea": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "揚州": {
+   "themes": {
+    "minerals": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "tea": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "漢陽軍": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "楚州": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 5,
+     "after": 5,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "嘉定府": {
+   "themes": {
+    "minerals": {
+     "before": 4,
+     "after": 2,
+     "delta": -2
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 5,
+     "after": 3,
+     "delta": -2
+    }
+   },
+   "removed": [
+    {
+     "theme": "minerals",
+     "pref": "嘉定府",
+     "section": "景物下",
+     "term": "金",
+     "snippet": "二十尺，送寺中。端拱中，內府出黃金三百兩，以飾菩薩像。景德中，內府"
+    },
+    {
+     "theme": "minerals",
+     "pref": "嘉定府",
+     "section": "景物下",
+     "term": "金",
+     "snippet": "，以飾菩薩像。景德中，內府又出黃金三千兩，設〕〔齋，及增修堂殿。徐"
+    },
+    {
+     "theme": "fauna",
+     "pref": "嘉定府",
+     "section": "風俗形勝",
+     "term": "白虎",
+     "snippet": "漢。王喬升其北山，彭祖家其彭蒙，白虎仁於廣德，寶鼎見於江漑，〔華陽國"
+    },
+    {
+     "theme": "fauna",
+     "pref": "嘉定府",
+     "section": "景物上",
+     "term": "嘉魚",
+     "snippet": "嘉焉。順帝陽嘉二年，改名丨丨。〕嘉魚、〔毛詩：南有丨丨，蜀都。〕〔賦"
+    }
+   ],
+   "added": []
+  },
+  "永州": {
+   "themes": {
+    "minerals": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "長寧軍": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 7,
+     "after": 7,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 3,
+     "after": 3,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "池州": {
+   "themes": {
+    "minerals": {
+     "before": 6,
+     "after": 6,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "吉州": {
+   "themes": {
+    "minerals": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "蘄州": {
+   "themes": {
+    "minerals": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "tea": {
+     "before": 7,
+     "after": 4,
+     "delta": -3
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [
+    {
+     "theme": "tea",
+     "pref": "蘄州",
+     "section": "景物上",
+     "term": "茶",
+     "snippet": "鳳山之陰，爲逸少澤筆之井。蘭溪於茶經之品第三藏諸水底出，則隨溪流，"
+    },
+    {
+     "theme": "tea",
+     "pref": "蘄州",
+     "section": "景物下",
+     "term": "茶場",
+     "snippet": "仙洞〕天書崖、〔在州東二十五里，茶場。〕天柱峰、〔在黃梅縣北四十里。"
+    },
+    {
+     "theme": "tea",
+     "pref": "蘄州",
+     "section": "景物下",
+     "term": "茶",
+     "snippet": "、〔在蘄水縣北七里鳳棲山下。陸羽茶經以爲天下第三泉。〕蘭溪水、〔在"
+    }
+   ],
+   "added": []
+  },
+  "常州": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 4,
+     "after": 4,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "梅州": {
+   "themes": {
+    "minerals": {
+     "before": 3,
+     "after": 3,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "石泉軍": {
+   "themes": {
+    "minerals": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    },
+    "tea": {
+     "before": 1,
+     "after": 0,
+     "delta": -1
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [
+    {
+     "theme": "tea",
+     "pref": "石泉軍",
+     "section": "景物下",
+     "term": "出茶",
+     "snippet": "北一百七十里。又有松嶺山，山上雖出茶，不可食。〕 松嶺關、 〔故毛文"
+    }
+   ],
+   "added": []
+  },
+  "貴州": {
+   "themes": {
+    "minerals": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "tea": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 3,
+     "after": 3,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "建康府": {
+   "themes": {
+    "minerals": {
+     "before": 2,
+     "after": 2,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  },
+  "撫州": {
+   "themes": {
+    "minerals": {
+     "before": 3,
+     "after": 3,
+     "delta": 0
+    },
+    "tea": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "salt": {
+     "before": 1,
+     "after": 1,
+     "delta": 0
+    },
+    "medicine": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    },
+    "fauna": {
+     "before": 0,
+     "after": 0,
+     "delta": 0
+    }
+   },
+   "removed": [],
+   "added": []
+  }
+ },
+ "key_expectations": [
+  {
+   "pref": "吉州",
+   "theme": "minerals",
+   "term": "鐵",
+   "substring": "冶鐵",
+   "found": true
+  },
+  {
+   "pref": "池州",
+   "theme": "minerals",
+   "term": "銅",
+   "substring": "銅錫",
+   "found": true
+  },
+  {
+   "pref": "池州",
+   "theme": "minerals",
+   "term": "錫",
+   "substring": "銅錫",
+   "found": true
+  },
+  {
+   "pref": "池州",
+   "theme": "minerals",
+   "term": "鐵",
+   "substring": "鐵官冶",
+   "found": true
+  },
+  {
+   "pref": "蘄州",
+   "theme": "minerals",
+   "term": "錫",
+   "substring": "納錫",
+   "found": true
+  },
+  {
+   "pref": "嘉定府",
+   "theme": "medicine",
+   "term": "採藥",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "常州",
+   "theme": "medicine",
+   "term": "菖蒲",
+   "substring": "九節菖蒲",
+   "found": true
+  },
+  {
+   "pref": "永州",
+   "theme": "medicine",
+   "term": "零陵香",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "永州",
+   "theme": "minerals",
+   "term": "朱砂",
+   "substring": "朱砂坑",
+   "found": true
+  },
+  {
+   "pref": "楚州",
+   "theme": "medicine",
+   "term": "枸杞",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "楚州",
+   "theme": "salt",
+   "term": "鹽",
+   "substring": "城監",
+   "found": true
+  },
+  {
+   "pref": "長寧軍",
+   "theme": "fauna",
+   "term": "秦吉了",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "貴州",
+   "theme": "fauna",
+   "term": "嘉魚",
+   "substring": "水足嘉魚",
+   "found": true
+  },
+  {
+   "pref": "信州",
+   "theme": "minerals",
+   "term": "銅",
+   "substring": "銅場",
+   "found": true
+  },
+  {
+   "pref": "撫州",
+   "theme": "minerals",
+   "term": "銀",
+   "substring": "銀鑛",
+   "found": true
+  },
+  {
+   "pref": "梅州",
+   "theme": "minerals",
+   "term": "銀",
+   "substring": "銀場",
+   "found": true
+  },
+  {
+   "pref": "梅州",
+   "theme": "minerals",
+   "term": "鉛",
+   "substring": "鉛場",
+   "found": true
+  },
+  {
+   "pref": "梅州",
+   "theme": "minerals",
+   "term": "鐵",
+   "substring": "鐵場",
+   "found": true
+  },
+  {
+   "pref": "桂陽軍",
+   "theme": "minerals",
+   "term": "銀",
+   "substring": "銀坑",
+   "found": true
+  },
+  {
+   "pref": "石泉軍",
+   "theme": "minerals",
+   "term": "金",
+   "substring": "金穴",
+   "found": true
+  },
+  {
+   "pref": "建康府",
+   "theme": "minerals",
+   "term": "金",
+   "substring": "產金",
+   "found": true
+  },
+  {
+   "pref": "饒州",
+   "theme": "minerals",
+   "term": "銀",
+   "substring": "取銀",
+   "found": true
+  },
+  {
+   "pref": "南恩州",
+   "theme": "minerals",
+   "term": "鉛",
+   "substring": "出鉛銀砂鑛",
+   "found": true
+  },
+  {
+   "pref": "瓊州",
+   "theme": "medicine",
+   "term": "檳榔",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "襄陽府",
+   "theme": "medicine",
+   "term": "麝香",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "建寧府",
+   "theme": "tea",
+   "term": "龍焙",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "隆州",
+   "theme": "salt",
+   "term": "鹽井",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "鬱林州",
+   "theme": "fauna",
+   "term": "犀牛",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "泉州",
+   "theme": "medicine",
+   "term": "檳榔",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "遂寧府",
+   "theme": "fauna",
+   "term": "白鹿",
+   "substring": "",
+   "found": true
+  },
+  {
+   "pref": "太平州",
+   "theme": "minerals",
+   "term": "銅",
+   "substring": "出好銅",
+   "found": true
+  },
+  {
+   "pref": "嚴州",
+   "theme": "tea",
+   "term": "茶",
+   "substring": "宜茶",
+   "found": true
+  },
+  {
+   "pref": "揚州",
+   "theme": "tea",
+   "term": "茶",
+   "substring": "最宜茶",
+   "found": true
+  },
+  {
+   "pref": "漢陽軍",
+   "theme": "medicine",
+   "term": "菖蒲",
+   "substring": "",
+   "found": true
+  }
+ ],
+ "retained_ambiguous": [
+  {
+   "theme": "minerals",
+   "pref": "饒州",
+   "term": "金・錫",
+   "decision": "維持",
+   "reason": "「其地有金錫、絲枲、魚稻之饒」は学記中の物産列挙だが、金・錫という具体名を地域の産物として挙げるため、汎用の魚鹽経済修辞とは分けて保持。"
+  },
+  {
+   "theme": "fauna",
+   "pref": "大寧軍",
+   "term": "白鹿",
+   "decision": "維持",
+   "reason": "白塔・白鹿・鹹泉をめぐる伝承で、実在記録か瑞祥譚か曖昧なため強制除外しない。"
+  },
+  {
+   "theme": "fauna",
+   "pref": "黔州",
+   "term": "白虎",
+   "decision": "維持",
+   "reason": "民族・俚人記事中の白虎で、詩文比喩・瑞応表現と断定できないため保持。"
+  },
+  {
+   "theme": "fauna",
+   "pref": "興元府",
+   "term": "嘉魚",
+   "decision": "維持",
+   "reason": "丙水条「丙穴出嘉魚。即此類也」は経書・賦の直接引用ではなく地誌的記述として保持。左思・左太沖の賦引用のみ除外。"
+  },
+  {
+   "theme": "tea",
+   "pref": "雅州",
+   "term": "出化茶",
+   "decision": "維持",
+   "reason": "寺院の聖僧・羅漢奇跡譚中の茶で、地名・水品・茶經引用でもなく曖昧なため保持。"
+  },
+  {
+   "theme": "medicine",
+   "pref": "萬安軍",
+   "term": "不服藥",
+   "decision": "維持",
+   "reason": "風俗記事中の「病不服藥」で、薬品名・薬材産出ではないが一律の詩文除外は行わず保持。"
+  },
+  {
+   "theme": "medicine",
+   "pref": "循州",
+   "term": "仙藥",
+   "decision": "維持",
+   "reason": "仙伝・道士系の薬伝承は嘉定府「採藥」の固定正当例とも連続するため、煉藥・丹藥・靈藥の伝承類と併せて原則維持。"
+  },
+  {
+   "theme": "medicine",
+   "pref": "嘉定府ほか",
+   "term": "採藥・煉藥・丹藥・靈藥",
+   "decision": "維持",
+   "reason": "仙伝・道士・煉丹伝承は一括除外せず、詩句・仙翁煉藥家など文脈が明確なものだけ個別除外。"
+  },
+  {
+   "theme": "minerals",
+   "pref": "洞窟系",
+   "term": "石乳・鐘乳",
+   "decision": "維持",
+   "reason": "洞窟景観記事で鉱物産出か曖昧なため保持。"
+  },
+  {
+   "theme": "minerals",
+   "pref": "昌州",
+   "term": "金土穴",
+   "decision": "維持",
+   "reason": "砂金精錬法の記事として保持。"
+  },
+  {
+   "theme": "salt",
+   "pref": "南平軍・雲安軍・黔州",
+   "term": "出鹽・傘子鹽・鹽泉",
+   "decision": "維持",
+   "reason": "南平軍「岸側流出鹽泉」、雲安軍「傘子鹽」、黔州「鹽泉／左右鹽」はいずれも実在の鹽泉・鹽の形状名・地誌記述として保持。"
+  }
+ ],
+ "rule_changes": {
+  "minerals": [
+   "cp（注記読み飛ばし後の直後文脈）が「。星」となるOCR分断の金銀を金銀星として除外。",
+   "金屬語でも、菩薩像・設齋など寄進・宝飾用途、歲旱・禱雨の儀礼鉄器、「非人力」の自然銅伝説、「意其金」の推測伝説を除外。",
+   "堰名（銅昏堰）、山險比喩（黄金二午馬鬛）、固有名詞（武金坑・錫穴）、詩句・色形容（碎金・小龜金）、「四鐵塊」を文脈限定で除外。"
+  ],
+  "tea": [
+   "『茶經』を引く水域順位（天下第○水・水品・水底等）を、茶史記事（建州茶，陸羽茶經尚未知之）と区別して除外。",
+   "「出茶不可食」、鹽戶折償の「茶米」、山地見出しの「茶場」を文脈限定で除外。",
+   "TEA_PLACE_BAD に泉・監を追加し、龍焙泉・龍焙監を除外（建寧府の龍焙は保持）。"
+  ],
+  "salt": [
+   "魚鹽之利／之饒／之聚／之產／爲業／爲生／自給／果布および魚鹽・布帛之產（13件）を汎用経済修辞として除外。",
+   "鹽鐵使（官名）、范成大鹽法奏・論鹽法書（書名・奏名）、洪邁鹽倉記（書名）、鹽井神（神名）、詩中の憫鹽課を除外。"
+  ],
+  "medicine": [
+   "井欄の材「旃檀香」、古詩の「鬱金」、「博山爐中百和香」、詩句の漢武求良藥・仙翁煉藥・或是結靈藥を限定除外。",
+   "木瓜島・黃連小亞山の山地名を除外（黃連大亞山は前回既除外）。"
+  ],
+  "fauna": [
+   "FAUNA_BAD_POST に塔・故居・跡・穴を追加し、鸚鵡塔・東坡白鶴故居・虎跡・嘉魚穴・鱷魚穴を除外。",
+   "舞白鶴・騎白鹿、五禽壁畫（郢州五客堂）、興化軍の詩中蛟龍・巨蟒・猛虎を限定除外（直前40字の詩賦文脈が別項目注記を跨ぐ場合は拾わない）。",
+   "白虎仁（瑞応表現）、毛詩を引く嘉定府景物上「嘉魚」、左思・左太沖賦の嘉魚引用を除外（雅州の丙穴出嘉魚や興元府丙水の地誌記述は保持）。"
+  ]
+ }
+}
