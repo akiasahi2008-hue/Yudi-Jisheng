@@ -3,6 +3,7 @@
 南宋・王象之撰、全二百巻の地理総志**『輿地紀勝』**を、**十六路・197府州軍監**（行在所・府・州・軍・監）と**十二子目**（府州沿革・県沿革・風俗形勝・景物上・景物下・古跡・官吏・人物・仙釋・碑記・詩・四六）、**缺巻**、岑建功『輿地紀勝補闕』の逸文に構造化し、インタラクティブに可視化したデジタル・ヒューマニティーズ（DH）歴史地図システムです。
 
 - **GitHub リポジトリ**：https://github.com/akiasahi2008-hue/Yudi-Jisheng
+- **Web公開サイト**：https://aki-asahi.com/hobby/史書/輿地紀勝/index.html
 - **底本**：清道光二十九年（1849）甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）／識典古籍 https://www.shidianguji.com/zh/book/NLG312001054554/chapter/1ln71y9uw87ji
 - **構築テンプレート**：『太平寰宇記』歴史地理情報システム https://github.com/akiasahi2008-hue/taiping-huanyuji-atlas
 
