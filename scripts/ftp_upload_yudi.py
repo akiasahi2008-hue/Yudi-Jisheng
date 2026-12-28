@@ -28,6 +28,7 @@ TARGET_SUBDIRS = ["css", "js", "assets", "geojson", "data"]
 # サブディレクトリ別ホワイトリスト
 PUBLISH_CSS_FILES = {
     "style.css",
+    "guide.css",
 }
 PUBLISH_JS_FILES = {
     "app.js",
@@ -91,6 +92,10 @@ def collect_upload_items():
     index_path = ROOT_DIR / "index.html"
     if index_path.is_file():
         items.append((index_path, REMOTE_BASE))
+
+    guide_path = ROOT_DIR / "guide.html"
+    if guide_path.is_file():
+        items.append((guide_path, REMOTE_BASE))
 
     for subdir in TARGET_SUBDIRS:
         local_sub = ROOT_DIR / subdir

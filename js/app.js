@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '20261228d';
+  const ASSET_VER = '20261229a';
   const RAD_TO_DEG = 180 / Math.PI;
   const DEG_TO_RAD = Math.PI / 180;
 

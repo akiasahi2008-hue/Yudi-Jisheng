@@ -59,7 +59,7 @@ EXPECTED_HIT_THEMES = {
     "medicine": (53, 74),
     "fauna": (75, 129),
 }
-EXPECTED_ASSET_VER = "20261228d"
+EXPECTED_ASSET_VER = "20261229a"
 VALID_COORD_SOURCES = {
     "modern_seat_approx",
     "capital_seat_offset",
@@ -439,6 +439,9 @@ def main() -> int:
         'property="og:url"',
         'name="twitter:card"',
         "<noscript>",
+        'id="act-guide-link"',
+        'href="guide.html"',
+        "はじめに",
         "1,759,356",
         "CHGIS",
         "出典",
@@ -453,8 +456,49 @@ def main() -> int:
         if forbidden in html:
             errors.append(f"index.html contains forbidden string: {forbidden}")
 
+    # guide.html & css/guide.css checks
+    guide_path = BASE / "guide.html"
+    guide_css_path = BASE / "css" / "guide.css"
+    if not guide_path.is_file():
+        errors.append("guide.html missing")
+    else:
+        guide_html = guide_path.read_text(encoding="utf-8")
+        for tok in (
+            'property="og:title"',
+            'property="og:description"',
+            'property="og:url"',
+            'name="twitter:card"',
+            'rel="canonical"',
+            "https://aki-asahi.com/hobby/史書/輿地紀勝/guide.html",
+            'href="index.html"',
+            f"css/guide.css?v={EXPECTED_ASSET_VER}",
+            "197",
+            "167",
+            "30",
+            "168",
+            "31",
+            "69",
+            "70",
+            "1,792",
+            "1,759,356",
+            "輿図政区",
+            "十二子目",
+            "主題図",
+            "缺巻・補闕",
+            "模式領域",
+            "識典古籍",
+            "CHGIS",
+            "AI",
+            "CC-BY-4.0",
+            "彭州",
+        ):
+            if tok not in guide_html:
+                errors.append(f"guide.html missing required token: {tok}")
+    if not guide_css_path.is_file():
+        errors.append("css/guide.css missing")
+
     readme = (BASE / "README.md").read_text(encoding="utf-8")
-    for tok in ("1,759,356", "CHGIS", "出典", "ライセンス", "LICENSE", "CC-BY-4.0", "AI", "模式領域", "verify_atlas_integrity.py"):
+    for tok in ("1,759,356", "CHGIS", "出典", "ライセンス", "LICENSE", "CC-BY-4.0", "AI", "模式領域", "verify_atlas_integrity.py", "guide.html"):
         if tok not in readme:
             errors.append(f"README.md missing required token: {tok}")
 
@@ -478,6 +522,7 @@ def main() -> int:
     tree = ast.parse(ftp_src)
     target_subdirs = None
     publish_data = None
+    publish_css = None
     for stmt in tree.body:
         if isinstance(stmt, ast.Assign):
             for t in stmt.targets:
@@ -485,8 +530,14 @@ def main() -> int:
                     target_subdirs = ast.literal_eval(stmt.value)
                 elif isinstance(t, ast.Name) and t.id == "PUBLISH_DATA_FILES":
                     publish_data = ast.literal_eval(stmt.value)
+                elif isinstance(t, ast.Name) and t.id == "PUBLISH_CSS_FILES":
+                    publish_css = ast.literal_eval(stmt.value)
     if target_subdirs is None or "scripts" in target_subdirs or "notebooks" in target_subdirs:
         errors.append(f"FTP TARGET_SUBDIRS must exclude scripts/notebooks: {target_subdirs}")
+    if not publish_css or "guide.css" not in publish_css:
+        errors.append(f"FTP PUBLISH_CSS_FILES must include guide.css: {publish_css}")
+    if "guide.html" not in ftp_src:
+        errors.append("ftp_upload_yudi.py must include guide.html")
     if not publish_data:
         errors.append("FTP PUBLISH_DATA_FILES missing or empty")
     else:

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>はじめに・使い方ガイド｜輿地紀勝 南宋東南十六路天下輿図</title>
+  <meta name="description" content="『輿地紀勝』南宋東南十六路天下輿図（全200巻・現存168巻＋断簡1巻・全闕31巻／16路・197府州軍監〔現存167・欠巻30〕・補闕69府州・現代日本語訳1,792件）の初心者向け使い方ガイド。基本操作、4つの表示モード、十二子目、レイヤー・座標根拠、見どころ、注意点をわかりやすく解説します。" />
+  <link rel="canonical" href="https://aki-asahi.com/hobby/史書/輿地紀勝/guide.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:site_name" content="輿地紀勝 歴史GIS" />
+  <meta property="og:title" content="はじめに・使い方ガイド｜輿地紀勝 南宋東南十六路天下輿図" />
+  <meta property="og:description" content="南宋・王象之撰『輿地紀勝』（全200巻・現存168巻＋断簡1巻・全闕31巻／16路・197府州軍監・補闕69府州・AI現代日本語訳1,792件）の初心者向け使い方ガイド。" />
+  <meta property="og:url" content="https://aki-asahi.com/hobby/史書/輿地紀勝/guide.html" />
+  <meta property="og:image" content="https://aki-asahi.com/hobby/史書/輿地紀勝/assets/terrain_relief.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="はじめに・使い方ガイド｜輿地紀勝 南宋東南十六路天下輿図" />
+  <meta name="twitter:description" content="南宋・王象之撰『輿地紀勝』（全200巻・現存168巻＋断簡1巻・全闕31巻／16路・197府州軍監・補闕69府州・AI現代日本語訳1,792件）の初心者向け使い方ガイド。" />
+  <meta name="twitter:image" content="https://aki-asahi.com/hobby/史書/輿地紀勝/assets/terrain_relief.webp" />
+  <meta name="theme-color" content="#f3eee4" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/guide.css?v=20261229a" />
+</head>
+<body>
+  <header class="guide-header">
+    <div class="guide-header-inner">
+      <a class="guide-brand" href="index.html" aria-label="輿地紀勝の地図を開く">
+        <span class="seal-mark">輿地紀勝</span>
+        <span class="brand-text">
+          <span class="brand-title">南宋東南十六路天下輿図</span>
+          <span class="brand-sub">使い方ガイド</span>
+        </span>
+      </a>
+      <nav class="guide-nav" aria-label="ページ内目次">
+        <a href="#quickstart">まず使う</a>
+        <a href="#screen">画面の見方</a>
+        <a href="#modes">表示モード</a>
+        <a href="#sections12">十二子目</a>
+        <a href="#layers">レイヤー</a>
+        <a href="#highlights">見どころ</a>
+        <a href="#notes">注意点</a>
+      </nav>
+      <a class="open-map-btn" href="index.html">地図を開く <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="hero-badge">はじめての方へ</span>
+        <h1>南宋の十六路と197の府州を、<br class="sp-br" />地図と現代語訳で歩く。</h1>
+        <p class="hero-lead">
+          『輿地紀勝（よちきしょう）』は、南宋の王象之（おう しょうし）が嘉定十四年（1221）に初稿をまとめ宝慶三年（1227）に成書した、全200巻の地理総志です。淮河以南の東南十六路・<strong>197府州軍監</strong>（現存167〔うち濠州は残簡1〕・欠巻30）を「行在所（臨安）」を先頭に並べ、歴史・名勝・古跡・人物・詩文までを<strong>十二子目</strong>に整理しています。本サイトでは、全200巻（<strong>現存168巻＋断簡1巻・全闕31巻</strong>）と本文<strong>1,759,356字</strong>、岑建功『補闕』<strong>69府州（70段）</strong>を地図上に配置し、<strong>1,792件の現代日本語訳</strong>で気軽に読めるようにしました。
+        </p>
+        <div class="hero-actions">
+          <a class="open-map-btn large" href="index.html">地図を開いてみる <span aria-hidden="true">→</span></a>
+          <a class="ghost-btn" href="#quickstart">まずは使い方を見る</a>
+        </div>
+        <div class="hero-stats" aria-label="収録データ">
+          <div class="hero-stat"><strong>16</strong><span>行政路（東南十六路）</span></div>
+          <div class="hero-stat"><strong>197</strong><span>府州軍監（存167・闕30）</span></div>
+          <div class="hero-stat"><strong>200</strong><span>巻（存168＋断簡1・闕31）</span></div>
+          <div class="hero-stat"><strong>1,792</strong><span>現代日本語訳（子目1,723＋補闕69）</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <svg viewBox="0 0 560 390" role="img" aria-label="南宋東南十六路・府州・全闕・補闕の模式マップ">
+          <defs>
+            <linearGradient id="y-terrain" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f2eadb" />
+              <stop offset="0.55" stop-color="#e9e2d2" />
+              <stop offset="1" stop-color="#d5e0db" />
+            </linearGradient>
+            <pattern id="y-grid" width="35" height="35" patternUnits="userSpaceOnUse">
+              <path d="M 35 0 L 0 0 0 35" fill="none" stroke="rgba(43,38,34,0.075)" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="560" height="390" rx="26" fill="url(#y-terrain)" />
+          <rect x="0" y="0" width="560" height="390" rx="26" fill="url(#y-grid)" />
+          <!-- 模式的な路領域 -->
+          <ellipse cx="420" cy="148" rx="64" ry="44" fill="rgba(181,69,47,0.14)" stroke="rgba(181,69,47,0.42)" stroke-width="1.4" stroke-dasharray="4 3" />
+          <ellipse cx="322" cy="188" rx="76" ry="52" fill="rgba(63,109,142,0.13)" stroke="rgba(63,109,142,0.4)" stroke-width="1.4" stroke-dasharray="4 3" />
+          <ellipse cx="264" cy="296" rx="88" ry="46" fill="rgba(176,122,60,0.14)" stroke="rgba(176,122,60,0.42)" stroke-width="1.4" stroke-dasharray="4 3" />
+          <ellipse cx="122" cy="168" rx="68" ry="52" fill="rgba(163,84,62,0.13)" stroke="rgba(163,84,62,0.42)" stroke-width="1.4" stroke-dasharray="4 3" />
+          <!-- 長江・大運河・五嶺 -->
+          <path d="M 28 192 C 110 176, 175 186, 240 162 S 335 126, 405 128 S 470 116, 515 110" fill="none" stroke="rgba(63,109,142,0.65)" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M 412 88 C 420 112, 424 134, 428 158" fill="none" stroke="rgba(36,100,132,0.82)" stroke-width="2.8" stroke-linecap="round" />
+          <path d="M 192 268 C 238 258, 286 262, 336 250" fill="none" stroke="rgba(112,84,52,0.58)" stroke-width="2.4" stroke-dasharray="5 3" stroke-linecap="round" />
+          <text x="262" y="246" fill="rgba(96,70,40,0.82)" font-size="11" letter-spacing="2.5" font-family="'Noto Serif JP', serif">五嶺</text>
+          <text x="295" y="120" fill="rgba(36,94,124,0.85)" font-size="11.5" font-weight="700" font-family="'Noto Serif JP', serif">長江</text>
+          <text x="436" y="114" fill="rgba(36,94,124,0.85)" font-size="10.5" font-family="'Noto Serif JP', serif">大運河</text>
+          <!-- 府州ノード -->
+          <circle cx="428" cy="158" r="10.5" fill="#b5452f" stroke="#fffaf0" stroke-width="2.5" />
+          <circle cx="428" cy="158" r="15.5" fill="none" stroke="#b5452f" stroke-width="1.3" stroke-dasharray="2.4 2" />
+          <circle cx="412" cy="144" r="6" fill="#b5452f" fill-opacity="0.88" stroke="#fffaf0" stroke-width="2" />
+          <text x="448" y="162" fill="#7a1f08" font-size="12.5" font-weight="700" font-family="'Noto Serif JP', serif">臨安府</text>
+          <text x="352" y="140" fill="#7a1f08" font-size="11" font-weight="600" font-family="'Noto Serif JP', serif">行在所</text>
+          <circle cx="386" cy="126" r="9.5" fill="#3f6d8e" stroke="#fffaf0" stroke-width="2" />
+          <text x="386" y="109" text-anchor="middle" fill="#2b2622" font-size="11.5" font-weight="600" font-family="'Noto Serif JP', serif">建康府</text>
+          <circle cx="290" cy="306" r="8" fill="#b07a3c" stroke="#fffaf0" stroke-width="2" />
+          <text x="304" y="311" fill="#2b2622" font-size="11.5" font-weight="600" font-family="'Noto Serif JP', serif">廣州</text>
+          <!-- 欠巻破線円＋補闕◆ -->
+          <circle cx="116" cy="168" r="7.5" fill="#fbf8f1" stroke="#8f2d16" stroke-width="2" stroke-dasharray="2.6 2" />
+          <path d="M 126 154 L 132 160 L 126 166 L 120 160 Z" fill="#2e7357" stroke="#fffaf0" stroke-width="1.2" />
+          <text x="116" y="191" text-anchor="middle" fill="#8f2d16" font-size="11" font-weight="600" font-family="'Noto Serif JP', serif">成都府（全闕・補闕）</text>
+          <!-- 凡例ミニカード -->
+          <g transform="translate(26, 28)">
+            <rect width="184" height="72" rx="12" fill="rgba(255,253,248,0.92)" stroke="rgba(43,38,34,0.14)" />
+            <circle cx="18" cy="20" r="5" fill="#b5452f" />
+            <text x="30" y="24" fill="#2b2622" font-size="10.5" font-family="'Noto Sans JP', sans-serif">存巻府州（字数比例）</text>
+            <circle cx="18" cy="39" r="5" fill="#fbf8f1" stroke="#8f2d16" stroke-width="1.5" stroke-dasharray="2 1.5" />
+            <text x="30" y="43" fill="#2b2622" font-size="10.5" font-family="'Noto Sans JP', sans-serif">全闕府州（30・推計座標）</text>
+            <path d="M 18 53 L 23 58 L 18 63 L 13 58 Z" fill="#2e7357" />
+            <text x="30" y="62" fill="#2b2622" font-size="10.5" font-family="'Noto Sans JP', sans-serif">補闕逸文（69府州・◆）</text>
+          </g>
+        </svg>
+        <div class="hero-float-card" aria-hidden="true">
+          <div class="float-kicker">現代語訳 ＋ 原文トグル</div>
+          <div class="float-title">臨安府（兩浙西路・卷2）</div>
+          <div class="float-text">各府州の詳細カードでは、十二子目を現代日本語訳で標準表示。末尾の「▶原文を見る」で漢文原文を開閉できます。</div>
+          <div class="float-tags"><span>現代語訳</span><span class="is-orig">▶原文を見る</span><span>座標根拠付き</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="quickstart" class="section">
+        <div class="section-head">
+          <span class="eyebrow">3分でわかる</span>
+          <h2>まずは、この4つだけ覚えれば大丈夫</h2>
+          <p>むずかしい漢文の知識がなくても、地図を動かして府州をクリックするだけで『輿地紀勝』の豊かな地域誌を読めます。</p>
+        </div>
+
+        <div class="step-grid">
+          <article class="step-card">
+            <span class="step-num">1</span>
+            <h3>地図を動かす・文字を調整する</h3>
+            <p>ドラッグで移動、ホイールや右下の「＋」「－」で拡大縮小できます。迷ったら「全体表示」で南宋十六路全体へ戻ります。ヘッダーの文字サイズスライダー（50%〜180%）で地図上の文字の大きさも変えられます。</p>
+            <div class="step-hint">ドラッグ ／ ホイール ／ ＋ － ／ 全体表示 ／ A- A+</div>
+          </article>
+          <article class="step-card">
+            <span class="step-num">2</span>
+            <h3>府州・属県・原文を検索する</h3>
+            <p>地図左上の検索ボックスに、府州名・別称（例：杭州・金陵）・県名・十二子目名・主題図名・原文語句（読込完了後）を入力できます。旧字体・異体字の正規化に対応しているので、新字体での入力でも見つかります。</p>
+            <div class="step-hint">例：臨安 ／ 碑記 ／ 茶 ／ 濠州 ／ 補闕</div>
+          </article>
+          <article class="step-card">
+            <span class="step-num">3</span>
+            <h3>府州をクリックして読む</h3>
+            <p>地図の丸い点や右パネルの一覧から府州をクリックすると、詳細カードが開きます。十二子目タブと「補闕逸文」タブで本文を現代日本語訳で読め、訳文末の<strong>「▶原文を見る」</strong>から漢文原文を確認できます。</p>
+            <div class="step-hint">治所・座標根拠・別称 ／ 十二子目タブ ／ 補闕逸文</div>
+          </article>
+          <article class="step-card">
+            <span class="step-num">4</span>
+            <h3>路で絞る・モードを切り替える</h3>
+            <p>下部ドックの十六路ボタン（または地図の路ポリゴン）で特定の路にズームできます。ヘッダーの4つの表示モードと「レイヤー」を使えば、子目別ボリュームや物産テーマ、欠巻と補闕の分布を切り替えられます。</p>
+            <div class="step-hint">輿図政区 ／ 十二子目 ／ 主題図 ／ 缺巻・補闕</div>
+          </article>
+        </div>
+
+        <div class="callout">
+          <span class="callout-mark">💡</span>
+          <p><strong>迷ったら：</strong>地図画面のヘッダーにある「はじめに」からいつでもこのガイドに戻れます。「データ」では統計・欠巻内訳・CSV / GeoJSON ダウンロード・GitHub 配布スクリプトを確認できます。</p>
+        </div>
+      </section>
+    </div>
+
+    <section id="screen" class="section">
+      <div class="section-head">
+        <span class="eyebrow">画面の見取り図</span>
+        <h2>地図画面は、4つのエリアに分かれています</h2>
+        <p>どこに何があるかをひと目で確認できます。右パネルは境界のボタン（全図）で折りたたむこともできます。</p>
+      </div>
+
+      <div class="screen-map-layout">
+        <div class="screen-mock" aria-hidden="true">
+          <div class="sm-header">
+            <span class="sm-brand">輿地紀勝</span>
+            <span class="sm-pill is-active">輿図政区</span>
+            <span class="sm-pill">十二子目</span>
+            <span class="sm-pill">主題図</span>
+            <span class="sm-pill">缺巻・補闕</span>
+            <span class="sm-spacer"></span>
+            <span class="sm-pill sm-guide">はじめに</span>
+            <span class="sm-pill">データ</span>
+          </div>
+          <div class="sm-main">
+            <div class="sm-map">
+              <svg viewBox="0 0 520 290" preserveAspectRatio="xMidYMid slice">
+                <rect width="520" height="290" fill="#e6dfd0" />
+                <ellipse cx="388" cy="128" rx="64" ry="42" fill="rgba(181,69,47,0.16)" stroke="rgba(181,69,47,0.45)" stroke-dasharray="4 3" />
+                <ellipse cx="272" cy="166" rx="76" ry="50" fill="rgba(63,109,142,0.15)" stroke="rgba(63,109,142,0.42)" stroke-dasharray="4 3" />
+                <ellipse cx="116" cy="158" rx="64" ry="46" fill="rgba(163,84,62,0.14)" stroke="rgba(163,84,62,0.42)" stroke-dasharray="4 3" />
+                <path d="M 18 158 C 102 146, 178 152, 248 134 S 350 108, 468 96" fill="none" stroke="rgba(63,109,142,0.62)" stroke-width="4" stroke-linecap="round" />
+                <path d="M 380 68 C 386 90, 392 108, 396 130" fill="none" stroke="rgba(36,100,132,0.78)" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="396" cy="130" r="8" fill="#b5452f" stroke="#fff" stroke-width="2" />
+                <circle cx="348" cy="108" r="7.5" fill="#3f6d8e" stroke="#fff" stroke-width="2" />
+                <circle cx="258" cy="168" r="6" fill="#4e7a5c" stroke="#fff" stroke-width="1.8" />
+                <circle cx="114" cy="156" r="6.5" fill="#fbf8f1" stroke="#8f2d16" stroke-width="1.8" stroke-dasharray="2.4 1.8" />
+                <path d="M 124 143 L 129 148 L 124 153 L 119 148 Z" fill="#2e7357" stroke="#fff" stroke-width="1" />
+              </svg>
+              <span class="sm-map-label">左上：検索ボックス ／ クリックで詳細カード</span>
+            </div>
+            <div class="sm-panel">
+              <div class="sm-panel-title">南宋十六路総覧</div>
+              <div class="sm-line"></div>
+              <div class="sm-line short"></div>
+              <div class="sm-panel-title">十六路一覧</div>
+              <div class="sm-item is-selected">兩浙西路（存9）</div>
+              <div class="sm-item">兩浙東路（存3・闕4）</div>
+              <div class="sm-item">江南東路（存9）</div>
+              <div class="sm-panel-title">収録府州軍監（197）</div>
+              <div class="sm-chips"><span>存</span><span>残簡</span><span>闕</span><span>補</span></div>
+            </div>
+          </div>
+          <div class="sm-dock">
+            <span class="sm-dock-btn is-active">天下十六路</span>
+            <span class="sm-dock-btn">兩浙西路</span>
+            <span class="sm-dock-btn">兩浙東路</span>
+            <span class="sm-dock-btn">江南東路</span>
+            <span class="sm-spacer"></span>
+            <span class="sm-dock-nav">‹ 全路総覧 ›</span>
+          </div>
+        </div>
+
+        <ol class="screen-notes">
+          <li>
+            <span class="num">①</span>
+            <div>
+              <strong>ヘッダー（上部）</strong>
+              <p>左に「← 史書ポータル」とタイトル、右に4つの表示モード、文字サイズスライダー、レイヤー、<strong>はじめに</strong>、データ、GitHub リンクが並びます。</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">②</span>
+            <div>
+              <strong>地図・検索・詳細カード（中央左）</strong>
+              <p>十六路の模式領域と197府州を表示。左上に横断検索ボックス、右下にズーム・全体表示・宋里スケールバー、左下に凡例があります。府州クリックで詳細カードが開き、拡大ボタン（⤢）で広く読めます。</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">③</span>
+            <div>
+              <strong>右サイドパネル</strong>
+              <p>総覧または選択中の路の概要、4つの集計カード（府州・本文・補闕・缺巻）、欠巻区間、府州軍監一覧を表示します。各府州をクリックすると地図が移動して詳細カードが開きます。</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">④</span>
+            <div>
+              <strong>下段の十六路ドック</strong>
+              <p>「天下十六路」と各路のピルボタン、前後の路へ送る「‹ ›」ボタンがあります。気になる路から順番にたどるのに便利です。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="modes" class="section">
+        <div class="section-head">
+          <span class="eyebrow">4つの表示モード</span>
+          <h2>目的に合わせて、地図の見せ方を切り替えられます</h2>
+          <p>ヘッダーの4ボタンをクリックすると、同じ197府州を異なる切り口で可視化できます。</p>
+        </div>
+
+        <div class="mode-grid">
+          <article class="mode-card" style="--mode-color:#b5452f;">
+            <span class="mode-name">輿図政区</span>
+            <h3>南宋十六路の全体像を眺める</h3>
+            <p>標準モードです。十六路ごとの色分けで197府州（現存166＝実円、残簡1〔濠州〕＝半透明破線、全闕30＝白抜き破線、補闕あり69＝緑の◆）を表示。円の大きさは本文収録字数の平方根に比例します（最大：建康府 36,391字）。</p>
+            <span class="mode-use">こんなとき：全体の配置や大都市・主要府州を把握したい</span>
+          </article>
+          <article class="mode-card" style="--mode-color:#b06a24;">
+            <span class="mode-name">十二子目</span>
+            <h3>どの府州に、どの項目が多いか比べる</h3>
+            <p>地図左上に現れるピルバーから「全十二子目」または各子目（府州沿革〜四六）を選ぶと、府州ごとの収録字数を濃淡と円の大きさで比較できます。クリックすると該当子目タブがそのまま開きます。</p>
+            <span class="mode-use">こんなとき：「詩」や「碑記」「古跡」が充実した府州を探したい</span>
+          </article>
+          <article class="mode-card" style="--mode-color:#3f6d8e;">
+            <span class="mode-name">主題図</span>
+            <h3>物産・文化など9テーマの分布を見る</h3>
+            <p>原文の文脈手がかり語から抽出した5テーマ（鉱物・金石／茶／塩／薬・香／奇鳥・珍獣＝計581件）と、子目字数を集計した4テーマ（景物・古跡／文学／人物・官吏／仙釋・寺観）を切り替えて表示。詳細カード上部に根拠スニペットが出ます。</p>
+            <span class="mode-use">こんなとき：茶・塩・鉱山や文豪ゆかりの地域分布を調べたい</span>
+          </article>
+          <article class="mode-card" style="--mode-color:#2e7357;">
+            <span class="mode-name">缺巻・補闕</span>
+            <h3>失われた巻と『補闕』の補完をたどる</h3>
+            <p>原本全闕30府州（31巻）を赤いハローで強調し、清・岑建功『輿地紀勝補闕』（10巻・70段）の逸文がある69府州（現存46＋欠巻23）に緑の◆を表示します。欠巻のうち逸文・和訳ともになし7府州も区別して確認できます。</p>
+            <span class="mode-use">こんなとき：散佚した巻と、後世の輯佚資料の対応を見たい</span>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section id="sections12" class="section">
+      <div class="section-head">
+        <span class="eyebrow">十二子目の見方</span>
+        <h2>各府州は、12のテーマ別項目に整理されています</h2>
+        <p>『輿地紀勝』の魅力は、地理だけでなく文学・伝説・人物まで網羅した統一構成にあります。詳細カードのタブで切り替えて読めます。</p>
+      </div>
+
+      <div class="section12-grid">
+        <article class="sec12-card"><h3>1. 府州沿革</h3><p>その府州の領域・建置の変遷を古代から南宋まで辿る基本記事。</p></article>
+        <article class="sec12-card"><h3>2. 縣沿革</h3><p>所轄する各県（本サイトでは565県名を抽出）の由来・等級・沿革。</p></article>
+        <article class="sec12-card"><h3>3. 風俗形勝</h3><p>土地の気風・産物・地勢の要害を古人の評言と合わせて紹介。</p></article>
+        <article class="sec12-card"><h3>4. 景物上</h3><p>山岳・河川・湖沼・島嶼などの自然景観と故事来歴（前半）。</p></article>
+        <article class="sec12-card"><h3>5. 景物下</h3><p>亭台・楼閣・橋梁・園林・寺観などの名勝と風物（後半）。</p></article>
+        <article class="sec12-card"><h3>6. 古跡</h3><p>故城・旧宅・陵墓・遺跡など歴史上の記憶が刻まれた場所。</p></article>
+        <article class="sec12-card"><h3>7. 官吏</h3><p>その地を治めた歴代の知州・刺史・名官の事績と逸話。</p></article>
+        <article class="sec12-card"><h3>8. 人物</h3><p>その土地に生まれ、または関わった忠臣・文人・賢哲の略伝。</p></article>
+        <article class="sec12-card"><h3>9. 仙釋</h3><p>道士・僧侶・神仙譚など宗教・説話にまつわる不思議な記録。</p></article>
+        <article class="sec12-card"><h3>10. 碑記</h3><p>石碑・記文・題記の抜粋や目録。金石史料としての手がかり。</p></article>
+        <article class="sec12-card"><h3>11. 詩</h3><p>その土地の風景や故事を詠んだ唐宋などの漢詩の抄録。</p></article>
+        <article class="sec12-card"><h3>12. 四六</h3><p>上奏文・表啓など美文体の対句（四六文）の抄録。</p></article>
+      </div>
+
+      <p class="sec12-note">
+        <strong>補足タブ：</strong>卷1<strong>「行在所」</strong>は南宋の都・臨安府の行宮・官省・軍営を詳述する特殊巻（単一タブ）です。目録脱条を補完した卷2「臨安府」と併せて参照できます。また『補闕』逸文が割り当てられた69府州では、緑色の<strong>「補闕逸文」</strong>タブが末尾に追加されます。
+      </p>
+    </section>
+
+    <div class="band">
+      <section id="layers" class="section">
+        <div class="section-head">
+          <span class="eyebrow">レイヤー・座標根拠</span>
+          <h2>位置の確かさと、模式領域の意味を知って読む</h2>
+          <p>ヘッダーの「レイヤー ▾」から各種表示を個別にON/OFFできます。とくに座標根拠と十六路ポリゴンの扱いを押さえておくと、誤読を防げます。</p>
+        </div>
+
+        <div class="layer-compare">
+          <article class="layer-card layer-bg">
+            <div class="layer-top">
+              <span class="layer-swatch"></span>
+              <h3>座標の配置根拠（4区分）</h3>
+            </div>
+            <p>197府州すべての座標は CHGIS および宋代歴史地理比定を参照した現代行政中心の近似推計値です。詳細カードの「座標: …」バッジと凡例で区別できます。</p>
+            <ul>
+              <li><strong>治所現代近似（推計）</strong>：現存府州（165）</li>
+              <li><strong>南宋皇城付近（分離配置）</strong>：行在所 <code>[120.14, 30.23]</code>（臨安府治 <code>[120.16, 30.25]</code> と重複回避）</li>
+              <li><strong>残簡治所近似（推計）</strong>：卷50 濠州（1）</li>
+              <li><strong>欠巻比定・治所近似（推計）</strong>：全闕30府州（目録・『補闕』等より比定）</li>
+            </ul>
+          </article>
+          <article class="layer-card layer-red">
+            <div class="layer-top">
+              <span class="layer-swatch"></span>
+              <h3>十六路ポリゴンは「模式領域」</h3>
+            </div>
+            <p>地図上で各路を薄く塗っている面（<code>route_regions.geojson</code>）は、所属府州の点座標を囲んだ凸包バッファによる<strong>模式領域</strong>です。</p>
+            <ul>
+              <li>実際の南宋の路界（行政境界線）を精密に復元したものではありません</li>
+              <li>路に属する府州の広がりをつかむ目安として表示しています</li>
+              <li>現代省界・現代省名レイヤーは既定OFF（参考用）です</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="layer-note">
+          <span class="layer-note-mark">！</span>
+          <p><strong>南宋の都「行在所」と「臨安府」：</strong>本来どちらも杭州に位置するため、地図上で重ならないよう行在所を南宋皇城（鳳凰山南麓）付近の座標へ微調整し、さらに低ズーム時も表示アンカーを北西へずらしています。</p>
+        </div>
+
+        <div class="other-layers">
+          <h3>「レイヤー ▾」で切り替えられる項目</h3>
+          <div class="other-layer-grid">
+            <div><strong>十六路疆域</strong><span>所属府州の凸包による模式領域と路名</span></div>
+            <div><strong>府州軍監 (197)</strong><span>存巻・残簡・全闕の各ノード</span></div>
+            <div><strong>府州治所名</strong><span>主要府州名（ズーム・路選択で全表示）</span></div>
+            <div><strong>缺巻30府州ハロー</strong><span>「缺巻・補闕」モード時の強調リング</span></div>
+            <div><strong>補闕逸文 (69府州・70段)</strong><span>緑色の◆マーカー</span></div>
+            <div><strong>地形陰影</strong><span>Natural Earth 由来の陰影起伏ベース</span></div>
+            <div><strong>河川・湖沼</strong><span>HYDRO_DATA＋桂江・靈渠を補完</span></div>
+            <div><strong>山脈・五嶺</strong><span>五嶺（破線）や武夷山・廬山など21山脈</span></div>
+            <div><strong>大運河・官道・海路</strong><span>大運河1・官道7・瓊州海峡航路1</span></div>
+            <div><strong>人物足跡ルート</strong><span>蘇軾・柳宗元・韓愈・黄庭堅の移動路</span></div>
+            <div><strong>山川名ラベル</strong><span>長江・湘江・洞庭・南海など21ラベル</span></div>
+            <div><strong>現代省界・現代省名</strong><span>既定OFF（現代地との対応確認用）</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="highlights" class="section">
+      <div class="section-head">
+        <span class="eyebrow">見どころ</span>
+        <h2>このサイトならではの楽しみ方</h2>
+        <p>南宋の地理・文学・経済・散佚史料の復元を、ひとつの画面で横断して味わえます。</p>
+      </div>
+
+      <div class="highlight-grid">
+        <article class="highlight-card">
+          <div class="hl-kicker">読む</div>
+          <h3>1,792件の現代日本語訳＋原文トグル</h3>
+          <p>十二子目1,723件と割当補闕69件のすべてを現代日本語訳で標準表示。各訳文の末尾にある「▶原文を見る」を押せば、その場で漢文原文を開閉して読み比べられます。</p>
+          <div class="hl-foot">本文 1,759,356字 ＋ 割当補闕 37,147字 ／ 訳文 2,849,892字</div>
+        </article>
+        <article class="highlight-card">
+          <div class="hl-kicker">調べる</div>
+          <h3>鉱物・茶・塩など9テーマの主題図</h3>
+          <p>文脈手がかり語で抽出した5テーマ（鉱物・金石221／茶56／塩101／薬・香74／奇鳥・珍獣129＝計581件）と、子目字数型の4テーマを切替。カード上部に根拠スニペットを表示します。</p>
+          <div class="hl-foot">ヒット型5テーマ計581件 ／ 字数型4テーマ</div>
+        </article>
+        <article class="highlight-card">
+          <div class="hl-kicker">補う</div>
+          <h3>欠巻31巻・残簡1巻・『補闕』70段</h3>
+          <p>散佚した巻をそのままにせず、卷50（濠州）の断簡（1,263字）と清・岑建功『補闕』10巻（70段・46,533字）を地図上で結びつけて確認できます。</p>
+          <div class="hl-foot">現存168巻＋断簡1巻・全闕31巻 ／ 補闕69府州割当</div>
+        </article>
+        <article class="highlight-card">
+          <div class="hl-kicker">たどる</div>
+          <h3>大運河・官道7本・人物足跡4本</h3>
+          <p>仙霞路・大庾嶺路・湘桂路などの幹線官道や瓊州海峡航路に加え、蘇軾・柳宗元・韓愈・黄庭堅の左遷・移動ルートをクリックで強調＆ズームできます。</p>
+          <div class="hl-foot">ホバーで概要・経由府州 ／ クリックで強調表示</div>
+        </article>
+        <article class="highlight-card">
+          <div class="hl-kicker">探す</div>
+          <h3>治所197/197・属県565件・全文検索</h3>
+          <p>全197府州に治所名を付与し、汚染を除去した565県名と本文全文（約176万字）・補闕逸文を横断検索できます。新字体入力でも検索可能です。</p>
+          <div class="hl-foot">検索上限30件 ／ 旧字体・異体字正規化対応</div>
+        </article>
+        <article class="highlight-card">
+          <div class="hl-kicker">比べる</div>
+          <h3>南宋の都「行在所」と「臨安府」</h3>
+          <p>底本目録で抜け落ちていた卷2「臨安府」（31,848字）を本文から補完。行宮・官省を記す卷1「行在所」（24,855字）と並べて南宋の首都像を追えます。</p>
+          <div class="hl-foot">行在所 [120.14, 30.23] ／ 臨安府 [120.16, 30.25]</div>
+        </article>
+      </div>
+
+      <div class="try-box">
+        <div>
+          <span class="eyebrow">検索の入口</span>
+          <h3>こんな言葉から検索してみよう</h3>
+          <p>府州名・別称・県名・子目名・主題名・原文の語句まで、同じ検索ボックスで探せます。</p>
+        </div>
+        <div class="try-chips" aria-label="検索例">
+          <span>臨安</span>
+          <span>建康</span>
+          <span>碑記</span>
+          <span>茶</span>
+          <span>鹽井</span>
+          <span>濠州</span>
+          <span>蘇軾</span>
+          <span>補闕</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="notes" class="section">
+        <div class="section-head">
+          <span class="eyebrow">注意点・出典・ライセンス</span>
+          <h2>より正確に読むための注意事項</h2>
+          <p>古典籍のOCRテキスト・機械翻訳・歴史地図ならではの限界があります。研究や引用の際は以下をご確認のうえ、必ず漢文原文と照合してください。</p>
+        </div>
+
+        <div class="note-grid">
+          <article class="note-card">
+            <h3>欠巻・補闕と「逸文なし7府州」</h3>
+            <p>目録上は32巻を闕としますが、卷50（濠州）は断簡（1,263字）が伝存するため、実データでは<strong>現存168巻＋断簡1巻・全闕31巻</strong>（計169巻伝存）と数えます。全闕30府州のうち23府州は『補闕』逸文がありますが、<strong>7府州（彭州・綿州・漢州・邛州・階州・天水軍・珍州）は補闕逸文・現代語訳ともになし</strong>です。また補闕卷十の1段（9,386字）は十六路外の北方諸州のため未割当です。</p>
+          </article>
+          <article class="note-card">
+            <h3>現代日本語訳は AI 生成です</h3>
+            <p>詳細カードの現代日本語訳1,792件（十二子目1,723＋補闕69）は、<strong>AI（DeepSeek V4.1 Flash / MartLLM API）</strong>による機械翻訳です。底本はOCR由来の異体字・誤字や欠葉を含むため、訳文に解釈の揺れや誤りが混入しえます。必ず「▶原文を見る」で漢文原文をご確認ください。なお、原文自体が断片の2件（茶陵軍・碑記「、詩」、欽州・四六「。」）は原文と同一のまま例外記録しています。</p>
+          </article>
+          <article class="note-card">
+            <h3>県リスト・主題図データの性質</h3>
+            <p>属県565件は汚染除去・県内重複0に整理済みです。現存167府州のうち県名0件は正当な3府州のみ（行在所＝所轄県は臨安府に所属、黃州・襄陽府＝底本欠葉により『縣沿革』欠落）。主題図のヒット型5テーマ（581件）もキーワードと文脈規則による簡易抽出であり、全件を人文学的に校訂した確定統計ではありません。</p>
+          </article>
+          <article class="note-card warn">
+            <h3>現代の正確な行政地図ではありません</h3>
+            <p>座標はCHGIS・宋代歴史地理比定を参照した近似推計値、十六路ポリゴンは凸包バッファによる<strong>模式領域</strong>です。現代の行政界や防災・測量用途には使用できません。</p>
+          </article>
+        </div>
+
+        <div class="sources">
+          <h3>出典・ライセンス</h3>
+          <div class="source-chips">
+            <span>底本：清道光29年甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）</span>
+            <span>原文入手元：識典古籍（NLG312001054554）※Wikisource由来ではない</span>
+            <span>基礎地理・座標参照：CHGIS（Harvard Yenching Institute / 復旦大学）</span>
+            <span>地形陰影：Natural Earth（Public Domain）</span>
+            <span>現代語訳：AI（DeepSeek V4.1 Flash）生成</span>
+            <span>ライセンス：コード MIT ／ 生成データ CC-BY-4.0</span>
+          </div>
+          <p>
+            ライセンス・出典の詳細は GitHub の <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a> をご覧ください。大容量マスタJSONや解析・検証スクリプト（<code>scripts/</code>）も <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng" target="_blank" rel="noopener noreferrer">Yudi-Jisheng リポジトリ</a> で公開しています。
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <section class="final-cta-wrap">
+      <div class="final-cta">
+        <span class="eyebrow">準備はできましたか？</span>
+        <h2>地図を開いて、南宋の十六路を旅してみましょう。</h2>
+        <p>まずは「臨安」や「建康」で検索するか、下部ドックから気になる路を選んでみてください。主題図で「茶」や「塩」を眺めるのもおすすめです。</p>
+        <a class="open-map-btn large" href="index.html">地図を開く <span aria-hidden="true">→</span></a>
+        <p class="final-note">地図画面のヘッダーにある「はじめに」から、いつでもこのガイドに戻れます。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="guide-footer">
+    <div class="guide-footer-inner">
+      <div class="footer-brand">
+        <span class="seal-mark small">輿地紀勝</span>
+        <span>南宋東南十六路天下輿図</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">地図を開く</a>
+        <a href="#quickstart">まず使う</a>
+        <a href="#modes">表示モード</a>
+        <a href="#notes">注意点</a>
+        <a href="../史書.html">史書ポータル</a>
+        <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+      <p class="footer-note">『輿地紀勝』全200巻（現存168巻＋断簡1巻・全闕31巻）を、地図と現代日本語訳で。</p>
+    </div>
+  </footer>
+</body>
+</html>

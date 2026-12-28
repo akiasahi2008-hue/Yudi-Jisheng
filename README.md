@@ -149,7 +149,7 @@
   - 主題図モードではカード上部に**テーマ根拠ボックス**（該当値・内訳タグ・根拠原文スニペット、字数型では代表景物名・該当なし注記）を表示。地図クリック時は主題に応じた子目タブへ自動切替する。
   - 缺巻府州：缺巻範囲・補闕の有無・利用可能な逸文の案内。臨安府・寶慶府・濠州・行在所には個別の注記。
 - **検索**：府州名・別名・県名・子目名・原文全文・補闕逸文に加え、主題図名（鉱物・茶・塩・薬香・奇鳥珍獣・景物古跡・文学・人物・仙釋）を横断（最大30件、正規化対応）。主題名ヒット時は主題図へ切替。
-- **ナビゲーション**：十六路のドック切替、路別サイドパネル（収録状況・缺巻範囲・補闕一覧・府州一覧）、ズーム（ホイール／ドラッグ）、ズーム不変文字スケール、フォントサイズ拡大（100〜150%、`localStorage` 保存）、データモーダル（統計・缺巻内訳・CSV/GeoJSON/スクリプトのダウンロード・GitHubリンク）。
+- **ナビゲーション**：ヘッダーの「はじめに」ボタン（[`guide.html`](guide.html)：初学者向け使い方ガイド）、十六路のドック切替、路別サイドパネル（収録状況・缺巻範囲・補闕一覧・府州一覧）、ズーム（ホイール／ドラッグ）、ズーム不変文字スケール、フォントサイズ拡大（100〜150%、`localStorage` 保存）、データモーダル（統計・缺巻内訳・CSV/GeoJSON/スクリプトのダウンロード・GitHubリンク）。
 
 ---
 
@@ -158,8 +158,10 @@
 ```text
 .
 ├── index.html                   # メインWebGISアプリケーション（太平寰宇記のstyle/HTML骨格＋輿地紀勝固有UI）
+├── guide.html                   # 初学者向け使い方ガイド（「はじめに」リンク先）
 ├── css/
-│   └── style.css                # 太平寰宇記から踏襲したスタイルシート
+│   ├── style.css                # 太平寰宇記から踏襲したスタイルシート
+│   └── guide.css                # 使い方ガイド（guide.html）専用スタイルシート
 ├── js/
 │   ├── app.js                   # 輿地紀勝用アプリケーションロジック（投影・四モード・主題図・地理レイヤー・検索・詳細カード）
 │   ├── yudi_atlas_data.js       # 府州・路・缺巻・補闕の構造化データバンドル（197府州）
@@ -274,7 +276,7 @@ python -X utf8 scripts/ftp_upload_yudi.py
 6. **整合性検証（`verify_atlas_integrity.py`）**
    - JSON / CSV / GeoJSON / JS バンドルの件数一致、全200巻（168＋断簡1＋全闕31）、16路別内訳、補闕69府州（現存46＋欠巻23・欠巻逸文なし7）、治所（197/197・`郭下`0件）、県リスト（汚染0・重複0・正当0件3府州）、座標根拠と重複座標0、路ポリゴン模式領域注記、和訳カバー率（1,723＋69、原文同一断片2件例外）、主題図9テーマ（5ヒット型＝581件）、`LICENSE`・`index.html`（OGP/`<noscript>`/出典/ライセンス/キャッシュバスター）・`README.md`・`js/app.js` 構文・FTPホワイトリストを自動検査する。
 7. **デプロイ（`ftp_upload_yudi.py`）**
-   - **ホワイトリスト方式**で公開用ファイル（`index.html`・`css/style.css`・`js/`・`assets/`・`geojson/`・公開用 `data/` 7ファイル）のみを `/public_html/hobby/史書/輿地紀勝` へアップロードする。`scripts/`・`notebooks/`・`data/translation_cache_ja.json`・`data/yudi_translations_ja.json`・`data/yudi_prefectures.json`・`data/yudi_frontmatter.json`・`data/catalog.json`・`data/raw_chapters/` は公開対象外（GitHubで配布）。`--dry-run` で送信対象を確認でき、`--cleanup-legacy` で旧公開ファイルの削除を試行できる。
+   - **ホワイトリスト方式**で公開用ファイル（`index.html`・`guide.html`・`css/style.css`・`css/guide.css`・`js/`・`assets/`・`geojson/`・公開用 `data/` 7ファイル）のみを `/public_html/hobby/史書/輿地紀勝` へアップロードする。`scripts/`・`notebooks/`・`data/translation_cache_ja.json`・`data/yudi_translations_ja.json`・`data/yudi_prefectures.json`・`data/yudi_frontmatter.json`・`data/catalog.json`・`data/raw_chapters/` は公開対象外（GitHubで配布）。`--dry-run` で送信対象を確認でき、`--cleanup-legacy` で旧公開ファイルの削除を試行できる。
 
 ---
 
