@@ -1,0 +1,779 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+『輿地紀勝』構造化データ構築スクリプト。
+
+入力:
+  data/catalog.json, data/raw_chapters/*.json（01_fetch_texts.py の取得物）
+出力:
+  data/yudi_prefectures.json     府州軍監ごとの十二子目構造化データ（本文含む・解析用マスタ）
+  data/yudi_daos.json            東南十六路メタデータ
+  data/yudi_buque.json           岑建功『輿地紀勝補闕』逸文（府州別）
+  data/yudi_missing.json         原本全闕巻・欠巻情報
+  data/yudi_frontmatter.json     序跋・提要・目録
+  js/yudi_atlas_data.js          フロントエンド用コアデータバンドル（軽量・本文なし）
+  js/yudi_atlas_texts.js         フロントエンド用本文バンドル（十二子目全文）
+  geojson/*.geojson              各路領域・府州・欠巻・補闕 GeoJSON
+  data/yudi_prefectures.csv, data/yudi_buque.csv
+"""
+import csv
+import glob
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+from shapely.geometry import MultiPoint, mapping
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from yudi_config import (  # noqa: E402
+    ALIASES, COORDS, DAOS, DAO_ORDER, MISSING_PREFECTURES, MISSING_RANGES,
+    MISSING_VOLS, PARTIAL_PREFECTURES, SECTION_ALIASES, SECTION_KEYS, TOC_FIX,  # noqa: F401
+    TOC_SUPPLEMENT, vol_to_dao,
+)
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+RAW_JSON_DIR = DATA_DIR / "raw_chapters"
+JS_DIR = ROOT / "js"
+GEO_DIR = ROOT / "geojson"
+TEXT_DIR = ROOT / "原文"
+for d in (DATA_DIR, JS_DIR, GEO_DIR, TEXT_DIR):
+    d.mkdir(parents=True, exist_ok=True)
+
+CN_NUM = {"零": 0, "〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+
+
+def cn2int(s: str) -> int:
+    if s == "百":
+        return 100
+    total, cur = 0, 0
+    for ch in s:
+        if ch in CN_NUM:
+            cur = CN_NUM[ch]
+        elif ch == "十":
+            total += (cur or 1) * 10
+            cur = 0
+        elif ch == "百":
+            total += (cur or 1) * 100
+            cur = 0
+    return total + cur
+
+
+def norm_name(name: str) -> str:
+    name = name.strip()
+    name = TOC_FIX.get(name, name)
+    for a, b in (("寗", "寧"), ("𡩋", "寧"), ("劒", "劍"), ("鎭", "鎮"), ("眞", "真"), ("㳂", "沿")):
+        name = name.replace(a, b)
+    return name
+
+
+def load_chapter(idx: int):
+    fs = glob.glob(str(RAW_JSON_DIR / f"{idx:03d}_*.json"))
+    if not fs:
+        return None
+    return json.loads(Path(fs[0]).read_text(encoding="utf-8"))
+
+
+def records_to_text(records, notes=True):
+    paras = []
+    for r in records or []:
+        buf = []
+        for ln in r.get("lines", []):
+            t = (ln.get("text") or "").strip()
+            if not t:
+                continue
+            if ln.get("type") == 2 and notes:
+                buf.append(f"〔{t}〕")
+            else:
+                buf.append(t)
+        line = "".join(buf).strip()
+        if line:
+            paras.append(line)
+    return "\n".join(paras)
+
+
+# ---------------------------------------------------------------------------
+# 目録（巻次→府州軍監）の解析
+# ---------------------------------------------------------------------------
+def parse_toc(chapter0_records):
+    txt = "".join(records_to_text([r], notes=False) for r in chapter0_records[19:24])
+    parts = re.split(r"卷", txt)[1:]
+    volmap = {}
+    for p in parts:
+        mm = re.match(r"([一二三四五六七八九十百零〇]+)", p)
+        if not mm:
+            continue
+        v = cn2int(mm.group(1))
+        rest = re.sub(r"^[，、。\s]+", "", p[mm.end():])
+        if rest.startswith("闕") or rest.startswith("阙"):
+            volmap[v] = None
+            continue
+        nm = re.match(r"([^\s，,。共第]{1,8}?)(?:[，,。]|共|第|$)", rest)
+        if nm:
+            name = re.sub(r"[^\u3400-\u9fff]", "", nm.group(1))
+            if name and len(name) <= 6:
+                volmap[v] = name
+    return volmap
+
+
+# ---------------------------------------------------------------------------
+# 本文クリーニング
+# ---------------------------------------------------------------------------
+BOILER_PATTERNS = [
+    r"輿地紀勝卷第[一二三四五六七八九十百零〇]+[，、。]?",
+    r"輿地紀勝卷[一二三四五六七八九十百零〇]+[，、。]?",
+    r"[〔\[]?文選樓影宋鈔本[〕\]]?",
+    r"[〔\[]?[鎔镕]?[〕\]]?\s*(?:東陽)?王象之[編𦄟][，、。]?甘?",
+    r"(?:甘泉)?岑(?:校刊|校刋|校)[。，、]?",
+    r"[，、。]?\s*甘泉岑[^\n。]{0,30}?(?:校刊|校刋|刊行|刋行|刊|校)[。，、]?",
+    r"(?:長生|長生刋|長生刊)[。，、]?",
+    r"擬作\s*$",
+]
+BOILER_RE = re.compile("|".join(f"(?:{p})" for p in BOILER_PATTERNS))
+
+
+NAME_CHARS = set("鎔镕淦溶長生星言紋朱刊刋校文選樓影宋鈔本木東陽王象之編𦄟甘泉岑建功輯鐫金 ")
+ROUTE_LINE_RE = re.compile(r"^(?:兩浙|江南|淮南|荆湖|京西|廣南|福建|成都|潼川|利州|夔州)[東西南北中]?路$")
+
+
+def _clean_name_note(m):
+    inner = m.group(0)[1:-1]
+    if inner and all(c in NAME_CHARS or c in "，。、 " for c in inner):
+        return ""
+    return m.group(0)
+
+
+def clean_text(text: str) -> str:
+    """巻頭の書誌的ボイラープレート（巻題・影宋鈔本・王象之編・岑氏校刊）を除去する。
+
+    OCR により注記〔鎔淦〕が「校」「刊」の間に割り込む等の揺れがあるため、
+    「王象之」以降で最初に現れる「刊／刋」までの区間を構造的に切り落とす。
+    """
+    text = "\n".join(ln.strip() for ln in text.split("\n"))
+    head = text[:700]
+    cut = None
+    m = re.search(r"王象之\s*[編𦄟]?", head)
+    if m:
+        tail = head[m.end():m.end() + 90]
+        k = re.search(r"[刊刋]", tail)
+        if k:
+            after = tail[k.end():]
+            z = re.match(r"[^。\n]{0,14}。", after)
+            cut = m.end() + k.end() + (z.end() if z else 0)
+    if cut is not None:
+        text = text[cut:]
+    else:
+        # 稀な崩れ表記へのフォールバック（巻2・巻59 は巻頭欠落のため対象外）
+        head2, rest = text[:700], text[700:]
+        head2 = (head2.replace("與地紀勝", "輿地紀勝").replace("影宋鈔木", "影宋鈔本")
+                      .replace("影朱鈔本", "影宋鈔本").replace("紋選樓", "文選樓"))
+        head2 = re.sub(r"〔([^〕]{0,14})〕", _clean_name_note, head2)
+        head2 = BOILER_RE.sub("", head2)
+        text = head2 + rest
+    lines = []
+    for ln in text.split("\n"):
+        ln = ln.strip()
+        ln = re.sub(r"^[，、。\s刋刊言]+", "", ln)
+        ln = re.sub(r"^(?:長生|甘泉|岑)[，、。\s]*", "", ln)
+        ln = ln.replace("〔〕", "")
+        if not ln:
+            continue
+        if all(c in NAME_CHARS or c in "，。、〔〕 " for c in ln):
+            continue
+        lines.append(ln)
+    out = "\n".join(lines).strip()
+    # 冒頭の路名（例「兩浙西路」）・府州名を除去
+    for _ in range(3):
+        nxt = re.sub(r"^(?:兩浙|江南|淮南|荆湖|京西|廣南|福建|成都|潼川|利州|夔州)[東西南北中]?路[，、。\s]*", "", out)
+        if nxt == out:
+            break
+        out = nxt
+    # 巻末の重複巻題（例「輿地紀勝卷第一百二十一終」）を除去
+    out = re.sub(r"\n?\s*[舆輿與]地[紀己]勝卷第?[一二三四五六七八九十百零〇]+(?:終)?[。\s]*$", "", out).strip()
+    return out
+
+
+def _strip_header_lines(body: str, pref_name: str) -> str:
+    lines = body.split("\n")
+    while lines:
+        ln = lines[0].strip()
+        if not ln:
+            lines.pop(0)
+            continue
+        if ROUTE_LINE_RE.match(ln):
+            lines.pop(0)
+            continue
+        if len(ln) <= 48 and re.fullmatch(r"[\u4e00-\u9fff]{2,4}〔[^〕]{1,40}〕", ln):
+            lines.pop(0)
+            continue
+        if len(ln) <= 14 and re.search(r"(?:沿|㳂|法|讼|松|草)[革]$|革[：:]$", ln):
+            lines.pop(0)
+            continue
+        if pref_name and len(ln) <= 10 and ln.startswith(pref_name):
+            lines.pop(0)
+            continue
+        break
+    return "\n".join(lines).strip()
+
+
+# ---------------------------------------------------------------------------
+# 十二子目へのセクション分割（モノトニック・ベストエフォート）
+# ---------------------------------------------------------------------------
+SECTION_PATTERNS = [
+    ("縣沿革", r"縣[。、，]?\s*[沿讼訟松㳂][革]"),
+    ("風俗形勝", r"風俗[、。]?\s*形勝[：:]?"),
+    ("景物上", r"景物[、。]?\s*上"),
+    ("景物下", r"景物[、。]?\s*下"),
+    ("古跡", r"古[跡迹蹟](?=[：:\n]|[^\u3000-\u303f〕。，、)])"),
+    ("官吏上", r"官吏上"),
+    ("官吏下", r"官吏下"),
+    ("官吏", r"官吏(?=[：:\n]|[^\u4e0a\u4e0b])"),
+    ("人物", r"人物(?=[：:\n]|[^\u4e0a\u4e2d\u4e0b\u7e41\u76db])"),
+    ("仙釋", r"仙釋[：:]?"),
+    ("碑記", r"碑記[，,：:]?"),
+    ("詩", r"(?:^|\n)詩(?:[：:上中下、，]|\n|$)|(?<=\n)(?:古詩|本朝人詩|本朝詩)[：:]"),
+    ("四六", r"四六"),
+]
+
+
+def outside_note(text: str, pos: int) -> bool:
+    seg = text[:pos]
+    return seg.count("〔") - seg.count("〕") <= 0
+
+
+def find_head(rx, text, start):
+    for m in rx.finditer(text, start):
+        if not outside_note(text, m.start()):
+            continue
+        return m
+    return None
+
+
+def split_sections(text: str, pref_name: str = ''):
+    """returns (header, [(key, body_without_heading), ...])  canonical order."""
+    compiled = [(k, re.compile(p)) for k, p in SECTION_PATTERNS]
+    found = []
+    cur = 0
+    for key, rx in compiled:
+        m = find_head(rx, text, cur)
+        if m:
+            found.append((key, m.start(), m.end()))
+            cur = m.end()
+    # 官吏上/官吏下/官吏 は一つに統合（key は 官吏 に正規化）
+    norm_found = []
+    for key, s, e in found:
+        nk = "官吏" if key.startswith("官吏") else key
+        if norm_found and norm_found[-1][0] == nk:
+            continue
+        norm_found.append((nk, s, e))
+    header = text[: norm_found[0][1]] if norm_found else text
+    header = header.strip()[:300]
+    sections = []
+    # 沿革（巻首〜最初の見出し）
+    first_start = norm_found[0][1] if norm_found else len(text)
+    if first_start > 0:
+        sections.append(("府州沿革", _strip_header_lines(text[:first_start].strip(), pref_name)))
+    for i, (key, s, e) in enumerate(norm_found):
+        end = norm_found[i + 1][1] if i + 1 < len(norm_found) else len(text)
+        body = text[e:end].strip()
+        sections.append((key, body))
+    return header, sections
+
+
+def extract_counties(section_text: str):
+    if not section_text:
+        return []
+    stop = {"本縣", "舊縣", "故縣", "諸縣", "屬縣", "一縣", "二縣", "三縣", "四縣", "五縣", "六縣", "七縣", "八縣", "九縣", "十縣",
+            "為縣", "置縣", "立縣", "廢縣", "析縣", "此縣", "該縣", "今縣", "郡縣", "州縣", "縣令", "縣治", "縣地", "縣境", "縣界"}
+    out = []
+    head = section_text[:2500]
+    head = re.sub(r"〔[^〕]*〕", "", head)
+    for m in re.finditer(r"([\u4e00-\u9fff]{2,4})縣(?:[、，。；：\s]|$)", head):
+        n = m.group(1) + "縣"
+        if n in stop or n in out:
+            continue
+        if any(x in n for x in ("本", "舊", "故", "諸", "屬", "為", "置", "廢", "析", "此", "該", "今", "郡", "州", "之", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十")):
+            continue
+        out.append(n)
+    return out[:20]
+
+
+# ---------------------------------------------------------------------------
+# 補闕の解析
+# ---------------------------------------------------------------------------
+from opencc import OpenCC as _OpenCC
+
+_CC = _OpenCC("t2s")
+
+
+def _match_key(name: str) -> str:
+    name = (name or "").replace("劔", "劍").replace("㳂", "沿").replace("寗", "寧").strip()
+    k = _CC.convert(name)
+    if k.endswith("下") and len(k) > 2:
+        k = k[:-1]
+    return k
+
+
+def _find_name_start(raw: str, end_pos: int, name: str):
+    key = _match_key(name)
+    i = end_pos - 1
+    while i >= 0 and raw[i] in "下上 \n。，、":
+        i -= 1
+    k = len(key) - 1
+    while k >= 0 and i >= 0:
+        ch = raw[i]
+        if ch in "〔〕 ":
+            i -= 1
+            continue
+        if _match_key(ch) == key[k]:
+            k -= 1
+            i -= 1
+        else:
+            return None
+    return i + 1 if k < 0 else None
+
+
+_BUQUE_JUAN_CHAPTERS = None
+
+
+def load_buque_chapters():
+    global _BUQUE_JUAN_CHAPTERS
+    if _BUQUE_JUAN_CHAPTERS is not None:
+        return _BUQUE_JUAN_CHAPTERS
+    chapters = []
+    for idx in range(200, 262):
+        recs = load_chapter(idx)
+        if not recs:
+            continue
+        first = records_to_text(recs[:2], notes=False)
+        head = records_to_text(recs[:1], notes=False)
+        if "補闕" not in first and "補闕" not in head:
+            continue
+        raw = records_to_text(recs, notes=True)
+        m = re.search(r"補闕卷([一二三四五六七八九十]+)", raw)
+        juan = cn2int(m.group(1)) if m else 1
+        chapters.append({"juan": juan, "idx": idx, "raw": raw})
+    chapters.sort(key=lambda c: c["juan"])
+    _BUQUE_JUAN_CHAPTERS = chapters
+    return chapters
+
+
+def parse_buque(all_pref_names):
+    chapters = load_buque_chapters()
+    key_to_name = {}
+    for n in sorted(all_pref_names, key=len, reverse=True):
+        key_to_name.setdefault(_match_key(n), n)
+    buque = []
+    for ch in chapters:
+        raw = ch["raw"]
+        rx = re.compile(r"原[卷書]第?([零〇一二三四五六七八九十百]+)")
+        hits = []
+        seen = set()
+        for m in rx.finditer(raw):
+            ctx = raw[max(0, m.start() - 30): m.start()]
+            ctx_clean = re.sub(r"[〔〕\s]", "", ctx)
+            mm = re.search(r"([\u4e00-\u9fff]{2,6})$", ctx_clean)
+            if not mm:
+                continue
+            tail = mm.group(1)
+            target = None
+            for L in range(len(tail), 1, -1):
+                k = _match_key(tail[-L:])
+                if k in key_to_name:
+                    target = key_to_name[k]
+                    break
+            if not target or target in seen:
+                continue
+            seen.add(target)
+            num = m.group(1).replace("第百", "一百")
+            if re.search(r"[一二三四五六七八九][一二三四五六七八九]$", num):
+                num = num[:-1]
+            vol = cn2int(num)
+            st = _find_name_start(raw, m.start(), target)
+            hits.append({"pos": st if st is not None else m.start(), "orig_pos": m.start(), "name": target, "vol": vol})
+        hits.sort(key=lambda x: x["orig_pos"])
+        if not hits:
+            buque.append({"pref": None, "juan": ch["juan"], "idx": ch["idx"], "vol": None, "title": f"補闕卷{ch['juan']}", "text": raw})
+            continue
+        for i, h in enumerate(hits):
+            start = h["pos"]
+            # 直前のヒットの見出し名がセグメント先頭に重複しないよう、現在の見出し開始から次まで
+            end = hits[i + 1]["pos"] if i + 1 < len(hits) else len(raw)
+            if end <= start:
+                end = len(raw)
+            seg = raw[start:end].strip()
+            buque.append({"pref": h["name"], "juan": ch["juan"], "idx": ch["idx"], "vol_label": f"原卷{_int2cn(h['vol'])}" if h.get("vol") else "", "vol": h.get("vol"), "title": f"補闕卷{ch['juan']}", "text": seg})
+    return buque, chapters
+
+
+def _int2cn(n: int) -> str:
+    digits = "零一二三四五六七八九"
+    if n < 10:
+        return digits[n]
+    if n < 20:
+        return "十" + (digits[n % 10] if n % 10 else "")
+    if n < 100:
+        return digits[n // 10] + "十" + (digits[n % 10] if n % 10 else "")
+    h = n // 100
+    r = n % 100
+    out = ("" if h == 1 else digits[h]) + "百"
+    if r == 0:
+        return out
+    if r < 10:
+        return out + "零" + digits[r]
+    return out + digits[r // 10] + "十" + (digits[r % 10] if r % 10 else "")
+
+
+# ---------------------------------------------------------------------------
+# メイン
+# ---------------------------------------------------------------------------
+def main():
+    recs0 = load_chapter(0)
+    if not recs0:
+        raise SystemExit("chapter 0 not fetched yet")
+    volmap = parse_toc(recs0)
+    # 底本目録の脱条（卷2 臨安府）を補完
+    for _v, _n in TOC_SUPPLEMENT.items():
+        if not volmap.get(_v):
+            volmap[_v] = _n
+    print("TOC extant entries:", sum(1 for v in volmap.values() if v))
+
+    # --- 行在所（卷一。序章の後半に収録） ---
+    xingzai_raw = records_to_text(recs0[24:], notes=True)
+    xingzai_text = clean_text(xingzai_raw)
+    xingzai_text = re.sub(r"^行在所[。：:]?", "行在所\n", xingzai_text, count=1)
+
+    # --- 補闕で言及される府州名も事前に収集 ---
+    known_names = set()
+    for v in range(2, 201):
+        n = volmap.get(v)
+        if n:
+            known_names.add(norm_name(n).replace("下", "") if norm_name(n).endswith("下") and norm_name(n) not in ("江陵府下",) else norm_name(n))
+    # 「江陵府下」「鄂州下」→ 江陵府・鄂州 に正規化
+    for v in range(2, 201):
+        n = volmap.get(v)
+        if not n:
+            continue
+        n = norm_name(n)
+        if n.endswith("下") and n[:-1] in known_names:
+            volmap[v] = n[:-1]
+    for mp in MISSING_PREFECTURES:
+        known_names.add(mp["name"])
+    for pp in PARTIAL_PREFECTURES:
+        known_names.add(pp["name"])
+    buque, buque_chapters = parse_buque(known_names)
+    buque_by_pref = {}
+    for b in buque:
+        if b["pref"]:
+            buque_by_pref.setdefault(b["pref"], []).append(b)
+    print("buque segments:", len(buque), "assigned prefs:", len(buque_by_pref))
+
+    # --- 府州エントリ ---
+    pref_entries = []
+    by_name = {}
+
+    # 行在所（特殊エントリ）
+    xz = {
+        "id": "行在所", "name": "行在所", "kind": "行在所", "jun_name": "",
+        "dao_id": "zhexi", "dao": "兩浙西路", "vols": [1], "vol_label": "卷一",
+        "seat": "臨安府（錢塘・仁和）", "coord": COORDS["行在所"],
+        "aliases": ALIASES.get("行在所", []), "status": "extant", "is_capital": True,
+        "sections": {"行在所": xingzai_text}, "header": "行在所（臨安府）",
+    }
+    pref_entries.append(xz)
+    by_name["行在所"] = xz
+
+    def load_volume_sections(vol):
+        idx = vol - 1
+        if idx < 1 or idx >= 200:
+            return None
+        recs = load_chapter(idx)
+        if not recs:
+            return None
+        raw = records_to_text(recs, notes=True)
+        if len(raw.strip()) < 20:
+            return None
+        t = clean_text(raw)
+        # 末尾の重複巻題・次巻冒頭の混入を除去
+        t = re.sub(r"輿地紀勝卷第[一二三四五六七八九十百零〇]+$", "", t).strip()
+        return t
+
+    for v in range(2, 201):
+        name = volmap.get(v)
+        if not name:
+            continue
+        name = norm_name(name)
+        if name.endswith("下") and name[:-1] in by_name:
+            name = name[:-1]  # 江陵府下・鄂州下
+        if v in MISSING_VOLS:
+            continue
+        text = load_volume_sections(v)
+        dao_id = vol_to_dao(v)
+        if name in by_name:
+            ent = by_name[name]
+            ent["vols"].append(v)
+            if text:
+                header, secs = split_sections(text, name)
+                for k, body in secs:
+                    if k in ent["sections"]:
+                        ent["sections"][k] += "\n" + body
+                    else:
+                        ent["sections"][k] = body
+                ent.setdefault("raw_texts", []).append({"vol": v, "text": text})
+            continue
+        ent = {
+            "id": name, "name": name,
+            "kind": "府" if name.endswith("府") else ("軍" if name.endswith("軍") else ("監" if name.endswith("監") else "州")),
+            "dao_id": dao_id, "dao": next(d["name"] for d in DAOS if d["id"] == dao_id),
+            "vols": [v], "seat": "", "coord": COORDS.get(name),
+            "aliases": ALIASES.get(name, []), "status": "extant",
+            "sections": {}, "raw_texts": [],
+        }
+        if text:
+            header, secs = split_sections(text, name)
+            ent["header"] = header
+            for k, body in secs:
+                ent["sections"][k] = body
+            ent["raw_texts"].append({"vol": v, "text": text})
+        pref_entries.append(ent)
+        by_name[name] = ent
+
+    # --- 残簡のみ伝存する府州（目録は闕、本文断簡あり：濠州） ---
+    for pp in PARTIAL_PREFECTURES:
+        v = min(pp["vols"])
+        text = load_volume_sections(v)
+        dao_id = pp["dao_id"]
+        ent = {
+            "id": pp["name"], "name": pp["name"],
+            "kind": "府" if pp["name"].endswith("府") else ("軍" if pp["name"].endswith("軍") else ("監" if pp["name"].endswith("監") else "州")),
+            "dao_id": dao_id, "dao": next(d["name"] for d in DAOS if d["id"] == dao_id),
+            "vols": sorted(pp["vols"]), "seat": pp.get("seat", ""), "coord": pp["coord"],
+            "aliases": pp.get("aliases") or ALIASES.get(pp["name"], []),
+            "status": "extant", "is_partial": True, "partial_note": pp.get("note", ""),
+            "sections": {}, "raw_texts": [],
+        }
+        if text:
+            # 断簡の冒頭「濠州，領縣二，治鍾離縣。沿革：鍾離縣…」は府州沿革の見出し。
+            # 「縣。沿革」が縣沿革と誤認されないよう「府州沿革：」を明示して区切る。
+            text = re.sub(r"^(.*?領縣[^。\n]{0,16})。沿革[：:]", r"\1。\n府州沿革：\n", text, count=1)
+            header, secs = split_sections(text, pp["name"])
+            ent["header"] = header
+            for k, body in secs:
+                ent["sections"][k] = body
+            ent["raw_texts"].append({"vol": v, "text": text})
+        pref_entries.append(ent)
+        by_name[pp["name"]] = ent
+
+    # --- 欠巻プレースホルダ（既知の府州） ---
+    for mp in MISSING_PREFECTURES:
+        if mp["name"] in by_name:
+            ent = by_name[mp["name"]]
+            ent["status"] = "missing"
+            ent["vols"] = sorted(set(ent.get("vols", []) + mp["vols"]))
+            ent["coord"] = ent.get("coord") or mp["coord"]
+            continue
+        dao_id = mp["dao_id"]
+        ent = {
+            "id": mp["name"], "name": mp["name"],
+            "kind": "府" if mp["name"].endswith("府") else ("軍" if mp["name"].endswith("軍") else ("監" if mp["name"].endswith("監") else "州")),
+            "dao_id": dao_id, "dao": next(d["name"] for d in DAOS if d["id"] == dao_id),
+            "vols": sorted(mp["vols"]), "seat": mp.get("seat", ""), "coord": mp["coord"],
+            "aliases": ALIASES.get(mp["name"], []), "status": "missing",
+            "sections": {}, "raw_texts": [],
+        }
+        pref_entries.append(ent)
+        by_name[mp["name"]] = ent
+
+    # --- 補闕を付与 ---
+    for ent in pref_entries:
+        bq = buque_by_pref.get(ent["name"]) or []
+        if bq:
+            ent["buque"] = [{"juan": b["juan"], "title": b["title"], "text": b["text"]} for b in bq]
+            ent["buque_chars"] = sum(len(b["text"]) for b in bq)
+        else:
+            ent["buque"] = []
+            ent["buque_chars"] = 0
+
+    # --- 各エントリの統計・整理 ---
+    for ent in pref_entries:
+        secs = ent.get("sections") or {}
+        ordered = {}
+        if ent["name"] == "行在所":
+            ordered = secs
+        else:
+            for k in SECTION_KEYS:
+                if secs.get(k):
+                    ordered[k] = secs[k]
+            for k, v in secs.items():
+                if k not in ordered and v:
+                    ordered[k] = v
+        ent["sections"] = ordered
+        ent["section_chars"] = {k: len(v) for k, v in ordered.items()}
+        ent["char_count"] = sum(ent["section_chars"].values())
+        ent["has_original"] = ent["status"] == "extant" and ent["char_count"] > 200
+        ent["is_partial"] = bool(ent.get("is_partial", False))
+        if ent["name"] == "臨安府":
+            ent["is_capital"] = True  # 行在所の置かれた南宋の都
+            ent["seat"] = ent.get("seat") or "錢塘・仁和"
+        ent["counties"] = extract_counties(ordered.get("縣沿革", ""))
+        ent["vol_label"] = "・".join(f"卷{v}" for v in ent["vols"])
+        ent["route_index"] = DAO_ORDER.index(ent["dao_id"])
+        ent["sort_key"] = (ent["route_index"], min(ent["vols"]))
+        ent.pop("raw_texts", None)
+        # 本文に含まれる十二子目一覧
+        ent["section_keys"] = list(ordered.keys())
+
+    pref_entries.sort(key=lambda e: e["sort_key"])
+
+    # --- 路メタデータに集計を付与 ---
+    daos = []
+    for d in DAOS:
+        prefs = [e for e in pref_entries if e["dao_id"] == d["id"]]
+        extant = [e for e in prefs if e["has_original"]]
+        missing = [e for e in prefs if e["status"] == "missing"]
+        buque_prefs = [e for e in prefs if e.get("buque")]
+        chars = sum(e["char_count"] for e in extant)
+        # 路領域（凸包＋バッファ）
+        pts = [tuple(e["coord"]) for e in prefs if e.get("coord")]
+        hull_rings = []
+        if len(pts) >= 3:
+            geom = MultiPoint(pts).convex_hull.buffer(0.42, join_style=1)
+            gm = mapping(geom)
+            if gm["type"] == "Polygon":
+                hull_rings = [gm["coordinates"][0]]
+            else:
+                hull_rings = [p[0] for p in gm["coordinates"]]
+        elif len(pts) == 2:
+            geom = MultiPoint(pts).convex_hull.buffer(0.42, join_style=1)
+            gm = mapping(geom)
+            hull_rings = [gm["coordinates"][0]]
+        d2 = {
+            "id": d["id"], "name": d["name"], "short": d["short"], "vols": d["vols"],
+            "tint": d["tint"], "anchor": d["anchor"], "desc": d["desc"], "capital": d["capital"],
+            "prefecture_count": len(prefs), "extant_count": len(extant),
+            "missing_count": len(missing), "buque_count": len(buque_prefs),
+            "char_count": chars, "rings": hull_rings,
+            "prefectures": [e["name"] for e in prefs],
+            "missing_prefectures": [e["name"] for e in missing],
+        }
+        daos.append(d2)
+    dao_by_id = {d["id"]: d for d in daos}
+
+    # --- フロントエンド用コアデータ（本文なし） ---
+    pref_core = []
+    text_bundle = {}
+    for e in pref_entries:
+        core = {
+            "id": e["id"], "name": e["name"], "kind": e["kind"],
+            "dao_id": e["dao_id"], "dao": e["dao"], "vols": e["vols"], "vol_label": e["vol_label"],
+            "seat": e.get("seat", ""), "coord": e["coord"], "aliases": e.get("aliases", []),
+            "status": e["status"], "has_original": e["has_original"], "is_partial": e.get("is_partial", False),
+            "partial_note": e.get("partial_note", ""),
+            "is_capital": e.get("is_capital", False),
+            "header": e.get("header", ""),
+            "section_chars": e["section_chars"], "section_keys": e["section_keys"],
+            "char_count": e["char_count"], "counties": e["counties"],
+            "buque_count": len(e.get("buque") or []),
+            "buque_chars": e.get("buque_chars", 0),
+            "buque_juans": sorted({b["juan"] for b in (e.get("buque") or [])}),
+            "volume_missing": e["status"] == "missing",
+        }
+        pref_core.append(core)
+        text_bundle[e["id"]] = {
+            "sections": e["sections"],
+            "buque": e.get("buque") or [],
+        }
+
+    core_meta = {
+        "title": "輿地紀勝 · 南宋東南十六路天下輿図",
+        "author": "宋・王象之 撰（全二百巻・現存百六十八巻）",
+        "edition": "清道光二十九年（1849）甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）",
+        "dao_count": len(daos),
+        "prefecture_count": len(pref_entries),
+        "extant_count": sum(1 for e in pref_entries if e["has_original"]),
+        "missing_count": sum(1 for e in pref_entries if e["status"] == "missing"),
+        "partial_count": sum(1 for e in pref_entries if e.get("is_partial")),
+        "buque_count": sum(len(e.get("buque") or []) for e in pref_entries),
+        "missing_volume_count": len(MISSING_VOLS),
+        "total_chars": sum(e["char_count"] for e in pref_entries),
+        "completed_year": "嘉定十四年（1221）初稿／宝慶三年（1227）成書",
+    }
+    core = {"meta": core_meta, "daos": daos, "prefectures": pref_core, "missing_ranges": MISSING_RANGES}
+    for d in core["daos"]:
+        d.pop("prefectures", None)
+
+    (DATA_DIR / "yudi_daos.json").write_text(json.dumps(daos, ensure_ascii=False, indent=1), encoding="utf-8")
+    (DATA_DIR / "yudi_missing.json").write_text(json.dumps({"ranges": MISSING_RANGES, "missing_vols": sorted(MISSING_VOLS)}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (DATA_DIR / "yudi_buque.json").write_text(json.dumps(buque, ensure_ascii=False, indent=1), encoding="utf-8")
+    (DATA_DIR / "yudi_prefectures.json").write_text(json.dumps(pref_entries, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # 序跋・提要・目録
+    front = []
+    for i, r in enumerate(recs0[:24]):
+        front.append({"index": i, "text": records_to_text([r], notes=True)})
+    (DATA_DIR / "yudi_frontmatter.json").write_text(json.dumps(front, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # JS バンドル
+    (JS_DIR / "yudi_atlas_data.js").write_text(
+        "/**\n * 『輿地紀勝』南宋東南十六路 空間構造化コアデータバンドル（軽量初期表示用）\n */\n"
+        "window.YUDI_ATLAS_DATA = " + json.dumps(core, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
+    (JS_DIR / "yudi_atlas_texts.js").write_text(
+        "/**\n * 『輿地紀勝』十二子目 全文バンドル（遅延読込用）\n */\n"
+        "window.YUDI_ATLAS_TEXTS = " + json.dumps({"texts": text_bundle, "buque_chapters": [{"juan": c["juan"], "text": clean_text(c["raw"])} for c in buque_chapters]}, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
+
+    # --- GeoJSON ---
+    route_features = []
+    for d in daos:
+        if d["rings"]:
+            route_features.append({
+                "type": "Feature",
+                "properties": {"id": d["id"], "name": d["name"], "tint": d["tint"], "vols": d["vols"], "desc": d["desc"], "prefecture_count": d["prefecture_count"], "extant_count": d["extant_count"], "missing_count": d["missing_count"], "char_count": d["char_count"]},
+                "geometry": {"type": "Polygon", "coordinates": d["rings"]},
+            })
+    write_geojson(GEO_DIR / "route_regions.geojson", route_features)
+
+    pref_features, missing_features, buque_features = [], [], []
+    for e in pref_entries:
+        props = {k: e.get(k) for k in ("id", "name", "kind", "dao_id", "dao", "vols", "vol_label", "status", "seat", "aliases", "char_count", "section_chars", "counties", "has_original", "is_partial")}
+        props["buque_count"] = len(e.get("buque") or [])
+        props["buque_chars"] = e.get("buque_chars", 0)
+        feat = {"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": e["coord"]}}
+        pref_features.append(feat)
+        if e["status"] == "missing":
+            missing_features.append(feat)
+        if e.get("buque"):
+            buque_features.append({"type": "Feature", "properties": {"id": e["id"], "name": e["name"], "dao_id": e["dao_id"], "buque_count": len(e["buque"]), "buque_chars": e["buque_chars"], "juans": sorted({b["juan"] for b in e["buque"]})}, "geometry": {"type": "Point", "coordinates": e["coord"]}})
+    write_geojson(GEO_DIR / "prefectures.geojson", pref_features)
+    write_geojson(GEO_DIR / "missing_prefectures.geojson", missing_features)
+    write_geojson(GEO_DIR / "buque_sites.geojson", buque_features)
+
+    # --- CSV ---
+    with open(DATA_DIR / "yudi_prefectures.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["route", "vols", "name", "kind", "status", "seat", "lon", "lat", "char_count", "counties", "sections"])
+        for e in pref_entries:
+            w.writerow([e["dao"], e["vol_label"], e["name"], e["kind"], ("残簡" if e.get("is_partial") else "存") if e["has_original"] else "闕", e.get("seat", ""), e["coord"][0], e["coord"][1], e["char_count"], "、".join(e["counties"]), "、".join(f"{k}:{v}" for k, v in e["section_chars"].items())])
+    with open(DATA_DIR / "yudi_buque.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["buque_juan", "prefecture", "text"])
+        for b in buque:
+            w.writerow([b["juan"], b["pref"] or "", b["text"]])
+
+    print("pref entries:", len(pref_entries), "| extant with text:", core_meta["extant_count"], "| missing:", core_meta["missing_count"])
+    print("chars:", core_meta["total_chars"], "| buque segs:", core_meta["buque_count"])
+    for d in core["daos"]:
+        print(f"  {d['name']}: {d['extant_count']}存 / {d['missing_count']}闕 / 補闕{d['buque_count']} / {d['char_count']:,}字")
+
+
+def write_geojson(path, features):
+    path.write_text(json.dumps({"type": "FeatureCollection", "name": path.stem, "features": features}, ensure_ascii=False), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
