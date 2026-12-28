@@ -23,6 +23,7 @@
 | うち全闕（目録闕） | **30府州**（31巻） |
 | 本文（十二子目・行在所） | **1,759,366字** |
 | 補闕逸文 | **10巻・70段・46,533字**（69府州に37,147字を割当、残る1段9,386字は補闕巻十＝十六路外の北方諸州） |
+| 現代語訳（日本語） | **1,780件**（十二子目 1,711件＋割当済み補闕逸文 69件）／原文換算 **1,796,511字**（十二子目1,759,366字＋補闕37,147字、空白正規化後）／訳文 **2,849,259字**（2,017チャンク・全件完了） |
 | 校勘記 | 52巻（原本テキストは取得済み・本データセットの府州本文には未統合） |
 
 ### データの特徴
@@ -38,6 +39,10 @@
    - 巻一行在所（24,855字）と、目録脱条を補完した巻二臨安府（31,848字）を別エントリとして収録（同一座標のため行在所の表示アンカーのみ北西へオフセット）。
 4. **全文検索・正規化**
    - 府州名・別名・県名・子目名・原文全文・補闕逸文を横断検索。旧字体・異体字・俗字の正規化（`search_norm.js`）に対応（例：「國」→「国」）。
+5. **現代語訳（日本語）＋原文トグル**
+   - 詳細カードの十二子目・補闕逸文は、漢文原文を現代日本語（口語体・常体）へ訳した文を標準表示。各訳文の末尾に **「▶原文を見る」** リンクを置き、押すと漢文原文が展開し「▼原文を閉じる」で折りたためる。
+   - 原文は木版本OCR由来の異体字・誤字を含むため、訳文では文脈に即して解釈し、注記〔 〕・書名『 』・固有名詞・年号は原文表記を保つ。長文は原文・訳文とも「続きを読む」で全文展開できる。
+   - 訳文が未収録の子目・逸文（キャッシュ欠損や読込失敗時）は、注記のうえ原文をフォールバック表示する。
 
 ---
 
@@ -120,7 +125,8 @@
   - **缺巻・補闕（`missing`）**：全闕府州にハロー、殘簡を破線、補闕逸文（◆）を表示し、缺巻区間と補闕の対応を可視化。
 - **府州詳細カード**
   - 府州名・路・巻次・種別（府/州/軍/監/行在所）・治所・座標・別称・状態バッジ。
-  - 十二子目タブ（文字数表示）と「補闕逸文」タブ、原文の文字数内訳バー、長文の「続きを読む」展開。
+  - 十二子目タブ（文字数表示）と「補闕逸文」タブ、文字数内訳バー、長文の「続きを読む」展開。
+  - **本文は日本語現代語訳を標準表示**し、訳文の末尾にある **「▶原文を見る」** リンクで原文（漢文）をその場に展開（再クリックで「▼原文を閉じる」）。補闕逸文タブでは逸文1件ごとに訳文＋原文リンクを表示。
   - 缺巻府州：缺巻範囲・補闕の有無・利用可能な逸文の案内。臨安府・寶慶府・濠州・行在所には個別の注記。
 - **検索**：府州名・別名・県名・子目名・原文全文・補闕逸文を横断（最大30件、正規化対応）。
 - **レイヤー**：省境・河川湖沼・地形陰影・府州軍監・缺巻ハロー・補闕逸文・地名ラベル・補闕バッジの個別切替。
@@ -139,6 +145,7 @@
 │   ├── app.js                   # 輿地紀勝用アプリケーションロジック（投影・三モード・検索・詳細カード）
 │   ├── yudi_atlas_data.js       # 府州・路・缺巻・補闕の構造化データバンドル（197府州）
 │   ├── yudi_atlas_texts.js      # 十二子目原文・補闕逸文バンドル（約5.6MB・遅延読込）
+│   ├── yudi_atlas_ja.js         # 十二子目・補闕逸文の現代語訳（日本語）バンドル（遅延読込）
 │   ├── china_geo_data.js        # 現代省境・河川水系（太平寰宇記から流用）
 │   └── search_norm.js           # 検索用正規化（旧字体・異体字・俗字）
 ├── assets/                      # favicon.svg・terrain_relief.webp
@@ -155,12 +162,15 @@
 │   ├── yudi_buque.csv           # 補闕逸文CSV
 │   ├── yudi_missing.json        # 缺巻区間・全闕巻一覧
 │   ├── yudi_frontmatter.json    # 序・目録・提要等のフロントマター
+│   ├── yudi_translations_ja.json # 現代語訳（府州別・子目別・補闕別の集約データ）
+│   ├── translation_cache_ja.json # 現代語訳チャンクキャッシュ（再開可能・sha1付き）
 │   └── catalog.json             # 識典古籍262章の目録
 ├── 原文/                        # 取得済み原文テキスト（262章・git管理外）
 ├── scripts/
 │   ├── 01_fetch_texts.py        # 識典古籍からの全文取得（原文/ ・ data/raw_chapters/）
 │   ├── yudi_config.py           # 路・巻範囲・缺巻・補闕・目録修正・別名・座標定義
-│   ├── 02_build_dataset.py      # 本文クリーニング・十二子目分割・缺巻/補闕処理・JS/GeoJSON出力
+│   ├── 02_build_dataset.py      # 本文クリーニング・十二子目分割・缺巻/補闕処理・JS/GeoJSON出力（和訳バンドル含む）
+│   ├── 03_translate_to_japanese.py # 現代語訳生成（MartLLM/DeepSeek API・キャッシュ・再開可能）
 │   └── ftp_upload_yudi.py       # FTPデプロイ用スクリプト
 ├── notebooks/                   # （作業用・現在空）
 └── README.md
@@ -189,6 +199,12 @@ python scripts/01_fetch_texts.py
 
 # 2. データセット・JSバンドル・GeoJSON・CSVを再生成
 python scripts/02_build_dataset.py
+
+# 3. 現代語訳（日本語）を生成（未訳チャンクのみAPI翻訳。--rebuild-only でキャッシュから再構築）
+python scripts/03_translate_to_japanese.py --workers 48
+
+# 4. FTPデプロイ（環境変数 FTP_HOST / FTP_USER / FTP_PASS / FTP_PORT）
+python scripts/ftp_upload_yudi.py
 ```
 
 1. **テキスト取得（`01_fetch_texts.py`）**
@@ -203,8 +219,13 @@ python scripts/02_build_dataset.py
    - 底本の巻頭・巻末題記・識典古籍のボイラープレートを除去し、府州ごとに見出しで十二子目へ分割。
    - 濠州（卷五十）の断簡は冒頭「沿革：」を「府州沿革：」として明示的に区切る。
    - 補闕十巻は「補闕巻○」の見出しから府州ごとの逸文セグメントを抽出し、府州名照合（OpenCC 繁体→簡体＋表記揺れ正規化）で割当。
-   - 出力：`data/yudi_*.json/.csv`、`js/yudi_atlas_data.js`、`js/yudi_atlas_texts.js`、`geojson/*.geojson`。
-4. **デプロイ（`ftp_upload_yudi.py`）**
+   - 出力：`data/yudi_*.json/.csv`、`js/yudi_atlas_data.js`、`js/yudi_atlas_texts.js`、`js/yudi_atlas_ja.js`（`data/yudi_translations_ja.json` があれば和訳バンドル化）、`geojson/*.geojson`。
+4. **現代語訳生成（`03_translate_to_japanese.py`）**
+   - 十二子目・割当済み補闕逸文の各単位を約2,200字のチャンクに分割（全1,780件・2,017チャンク・原文換算1,796,511字）。
+   - MartLLM の OpenAI 互換エンドポイント `https://api.martllm.com/v1/chat/completions` を `deepseek/deepseek-v4.1-flash-1017`（`reasoning_effort: none`）で呼び出し、現代日本語（口語体・常体）へ翻訳。キーは環境変数 `MARTLLM_API_KEY` または Windows の環境変数 `MartLLM API` から読み、コード・ログには出力しない。
+   - 結果は `data/translation_cache_ja.json` にチャンクキー（`s:<府州>:<子目>|cNNN` / `b:<府州>:<索引>|cNNN`）＋原文sha1付きで保存し、途中再開可能。失敗・低品質出力は検証後にリトライし、予備モデル `deepseek/deepseek-v4.1-flash` へフォールバック。
+   - キャッシュから `data/yudi_translations_ja.json` を組み立て、`02_build_dataset.py` を呼んで `js/yudi_atlas_ja.js` を更新する。
+5. **デプロイ（`ftp_upload_yudi.py`）**
    - 環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS` / `FTP_PORT` を用いて `/public_html/hobby/史書/輿地紀勝` へ `index.html`・`css/`・`js/`・`assets/`・`geojson/`・`data/`・`scripts/` をアップロード（`data/raw_chapters`・`原文`・`__pycache__` は対象外）。
 
 ---
@@ -237,6 +258,9 @@ python scripts/02_build_dataset.py
 - `yudi_buque.json`：補闕逸文70段（`pref`, `juan`, `vol_label`, `vol`, `title`, `text` 等）。補闕巻十の1段は `pref` なし。
 - `yudi_missing.json`：`ranges`（缺巻五区間）と `missing_vols`（全闕巻一覧）。
 - `yudi_frontmatter.json`：序・提要・目録等（24件）。
+- `yudi_translations_ja.json`：`meta`（使用モデル・チャンク数・訳文字数）と `texts`（府州ID → `sections`: 子目キー→現代語訳、`buque`: 逸文索引→現代語訳）。
+- `js/yudi_atlas_ja.js`：上記を `window.YUDI_ATLAS_JA` として埋め込んだ遅延読込用バンドル。`app.js` の `_renderCard` が `sections[active]` / `buque[i]` を引き、訳文＋「▶原文を見る」を描画する。
+- `translation_cache_ja.json`：チャンクキー → `{ja, sha1, model}`。原文が変われば sha1 不一致で再翻訳対象になる。
 - GeoJSON は WGS84 経度緯度。
 
 ---
@@ -250,6 +274,7 @@ python scripts/02_build_dataset.py
   - 本文は OCR 由来のため異体字・誤字を含みます。校勘記（劉文淇・劉毓崧撰、52巻）は府州本文へは未統合です。
   - 巻二（臨安府）・巻五十九（寶慶府）は巻頭欠落、巻五十（濠州）は断簡です。
   - 補闕逸文は清人が群書の引文から輯録したもので、按語・出典注記を含みます。
+  - 現代語訳は AI（DeepSeek V4.1 Flash／MartLLM）による機械翻訳をチャンク単位で生成・検証したものです。OCR由来の誤字・脱字、固有名詞の表記、〔 〕内の注記などに限界があるため、研究利用の際は必ず「▶原文を見る」から漢文原文を確認してください。
   - 座標は南宋府州治所の現代近似値（現代行政区画の中心）です。
 
 ---

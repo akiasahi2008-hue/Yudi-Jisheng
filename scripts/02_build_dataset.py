@@ -727,6 +727,24 @@ def main():
         encoding="utf-8",
     )
 
+    # --- 現代語訳（日本語）バンドル ---
+    # scripts/03_translate_to_japanese.py が生成する data/yudi_translations_ja.json を
+    # 遅延読込用の JS バンドルへ変換する。未生成でも空バンドルを出力して UI を保つ。
+    tr_path = DATA_DIR / "yudi_translations_ja.json"
+    if tr_path.exists():
+        try:
+            tr_bundle = json.loads(tr_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] failed to read {tr_path.name}: {exc}")
+            tr_bundle = {"meta": {}, "texts": {}}
+    else:
+        tr_bundle = {"meta": {}, "texts": {}}
+    (JS_DIR / "yudi_atlas_ja.js").write_text(
+        "/**\n * 『輿地紀勝』十二子目・補闕逸文 現代語訳（日本語）バンドル（遅延読込用）\n * 生成: scripts/03_translate_to_japanese.py\n */\n"
+        "window.YUDI_ATLAS_JA = " + json.dumps(tr_bundle, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
+
     # --- GeoJSON ---
     route_features = []
     for d in daos:

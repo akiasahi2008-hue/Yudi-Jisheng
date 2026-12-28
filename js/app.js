@@ -4,7 +4,8 @@
  * - 十六路・197府州軍監（行在所／存巻／残簡／全闕）の政区図
  * - 十二子目（府州沿革・県沿革・風俗形勝・景物上下・古跡・官吏・人物・仙釋・碑記・詩・四六）の分布比較
  * - 缺巻32巻（全闕31巻＋巻50濠州断簡）・岑建功『補闕』逸文70段の可視化
- * - 原文全文（約172万字）の遅延読込・府州別タブ表示・全文検索
+ * - 現代語訳（日本語）＋「▶原文を見る」トグル付き原文全文（約176万字）の遅延読込
+ * - 府州別タブ表示・原文全文検索
  */
 (function () {
   'use strict';
@@ -127,6 +128,10 @@
 
       this.textsLoaded = false;
       this._loadingTextsScript = false;
+      this.jaLoaded = false;
+      this._loadingJaScript = false;
+      this.jaLoadFailed = false;
+      this.jaMeta = null;
       this._hoveredEl = null;
       this._rafCamera = 0;
       this._movingTimer = 0;
@@ -173,6 +178,8 @@
         p._sy = sy;
         p._sections = null;
         p._buque = null;
+        p._jaSections = null;
+        p._jaBuque = null;
         p._normSec = null;
         p._normBq = null;
         this.prefById.set(p.id, p);
@@ -191,21 +198,52 @@
     }
 
     /* ------------------------------------------------------------------ */
-    /* 原文バンドルの遅延読込                                              */
+    /* 原文・現代語訳バンドルの遅延読込                                    */
     /* ------------------------------------------------------------------ */
     _loadTextsAsync() {
-      if (this.textsLoaded) return;
+      this._loadOriginalAsync();
+      this._loadJaAsync();
+    }
+
+    _loadOriginalAsync() {
+      if (this.textsLoaded || this._loadingTextsScript) return;
       if (window.YUDI_ATLAS_TEXTS) {
         this.hydrateTexts(window.YUDI_ATLAS_TEXTS);
         return;
       }
-      if (this._loadingTextsScript) return;
       this._loadingTextsScript = true;
       const s = document.createElement('script');
-      s.src = 'js/yudi_atlas_texts.js';
+      s.src = 'js/yudi_atlas_texts.js?v=20261228b';
       s.async = true;
       s.onload = () => {
-        if (window.YUDI_ATLAS_TEXTS) this.hydrateTexts(window.YUDI_ATLAS_TEXTS);
+        this._loadingTextsScript = false;
+        this.hydrateTexts(window.YUDI_ATLAS_TEXTS || { texts: {} });
+      };
+      s.onerror = () => {
+        this._loadingTextsScript = false;
+        this.hydrateTexts({ texts: {} });
+      };
+      document.body.appendChild(s);
+    }
+
+    _loadJaAsync() {
+      if (this.jaLoaded || this._loadingJaScript) return;
+      if (window.YUDI_ATLAS_JA) {
+        this.hydrateJa(window.YUDI_ATLAS_JA);
+        return;
+      }
+      this._loadingJaScript = true;
+      const s = document.createElement('script');
+      s.src = 'js/yudi_atlas_ja.js?v=20261228b';
+      s.async = true;
+      s.onload = () => {
+        this._loadingJaScript = false;
+        this.hydrateJa(window.YUDI_ATLAS_JA || { texts: {} });
+      };
+      s.onerror = () => {
+        this._loadingJaScript = false;
+        this.jaLoadFailed = true;
+        this.hydrateJa({ texts: {} });
       };
       document.body.appendChild(s);
     }
@@ -222,17 +260,36 @@
       this._onTextsLoaded();
     }
 
-    _onTextsLoaded() {
-      const guide = document.getElementById('gesture-guide');
-      if (guide) {
-        guide.textContent = 'ホイールで拡大縮小 · 府州クリックで十二子目原文・補闕逸文・缺巻情報を表示 · 検索ボックスで原文全文（約172万字）も検索可能';
+    hydrateJa(bundle) {
+      if (this.jaLoaded) return;
+      const texts = (bundle && bundle.texts) || {};
+      for (const p of this.data.prefectures) {
+        const tp = texts[p.id];
+        p._jaSections = (tp && tp.sections) || {};
+        p._jaBuque = (tp && tp.buque) || [];
       }
+      this.jaMeta = (bundle && bundle.meta) || null;
+      this.jaLoaded = true;
+      this._onJaLoaded();
+    }
+
+    _onTextsLoaded() {
       if (this.selectedPref && !this.genCard.classList.contains('is-hidden')) {
         this._renderCard(this.selectedPref);
       }
       const inp = document.getElementById('inp-map-search');
       if (inp && inp.value.trim() && document.activeElement === inp) {
         this._runSearch(inp.value.trim(), this.resList);
+      }
+    }
+
+    _onJaLoaded() {
+      const guide = document.getElementById('gesture-guide');
+      if (guide) {
+        guide.textContent = 'ホイールで拡大縮小 · 府州クリックで十二子目現代語訳・原文・補闕逸文・缺巻情報を表示 · 検索ボックスで原文全文（約176万字）も検索可能';
+      }
+      if (this.selectedPref && !this.genCard.classList.contains('is-hidden')) {
+        this._renderCard(this.selectedPref);
       }
     }
 
@@ -591,6 +648,21 @@
         this.genCard.classList.toggle('is-expanded');
       });
       this.genBody.addEventListener('click', (e) => {
+        const origLink = e.target.closest('.orig-link');
+        if (origLink) {
+          e.preventDefault();
+          const targetId = origLink.dataset.origToggle;
+          const box = targetId ? document.getElementById(targetId) : null;
+          if (box) {
+            const willShow = box.hasAttribute('hidden');
+            if (willShow) box.removeAttribute('hidden');
+            else box.setAttribute('hidden', '');
+            origLink.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+            origLink.textContent = willShow ? '▼原文を閉じる' : '▶原文を見る';
+            if (willShow) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+          return;
+        }
         const tabEl = e.target.closest('[data-card-tab]');
         if (tabEl && this.selectedPref) {
           this._requestedTab = tabEl.dataset.cardTab;
@@ -1239,8 +1311,11 @@
         html += `<div class="info-notice partial"><strong>巻頭欠落。</strong>卷五十九の本文は巻頭を欠き、途中「縣爲昭陽縣…」から始まる。末尾には「今皇上登極，以潛藩陞寶慶府」と宝慶元年（1225）の昇格を記す。</div>`;
       }
 
-      if (!loaded) {
-        html += `<div style="font-size:12px;color:var(--text-muted);padding:14px 4px;">原文データ（約172万字）を読み込み中…</div>`;
+      if (!loaded || !this.jaLoaded) {
+        const loadMsg = !loaded
+          ? '原文・現代語訳データ（原文 約176万字）を読み込み中…'
+          : '現代語訳データを読み込み中…';
+        html += `<div style="font-size:12px;color:var(--text-muted);padding:14px 4px;">${loadMsg}</div>`;
         this.genBody.innerHTML = html;
         return;
       }
@@ -1296,20 +1371,49 @@
 
       html += `<div id="card-tab-body">`;
       if (active === 'buque') {
-        html += `<div class="info-notice buque"><strong>岑建功『輿地紀勝補闕』所輯逸文（${buque.length}件・${fmtNum(pref.buque_chars || 0)}字）。</strong>清人が他書（一統志・方輿紀要・輿地碑目など）の引文から輯録したもので、按語・出典注記を含む。</div>`;
+        html += `<div class="info-notice buque"><strong>岑建功『輿地紀勝補闕』所輯逸文（${buque.length}件・${fmtNum(pref.buque_chars || 0)}字）。</strong>清人が他書（一統志・方輿紀要・輿地碑目など）の引文から輯録したもので、按語・出典注記を含む。現代語訳の文末「▶原文を見る」から原文を確認できる。</div>`;
         for (let i = 0; i < buque.length; i++) {
           const b = buque[i];
-          const f = this._formatTextHtml(b.text || '', true, 0);
-          html += `<div class="buque-item"><div class="buque-item-head"><span>${escHtml(b.title || '補闕')}${buque.length > 1 ? `（その${i + 1}）` : ''}・${escHtml(pref.name)}</span><span style="font-weight:400;color:var(--text-muted);">${fmtNum((b.text || '').length)}字</span></div><div class="section-text-box">${f.html}</div></div>`;
+          const raw = b.text || '';
+          const jaText = ((pref._jaBuque || [])[i] || '').trim();
+          const fOrig = this._formatTextHtml(raw, true, 0);
+          const headLabel = `${escHtml(b.title || '補闕')}${buque.length > 1 ? `（その${i + 1}）` : ''}・${escHtml(pref.name)}`;
+          if (jaText) {
+            const fJa = this._formatTextHtml(jaText, true, 0);
+            const oid = `orig-buque-${i}`;
+            html += `<div class="buque-item"><div class="buque-item-head"><span>${headLabel}<span class="ja-badge">現代語訳</span></span><span style="font-weight:400;color:var(--text-muted);">${fmtNum(raw.length)}字</span></div><div class="section-text-box is-ja">${fJa.html}</div><div class="orig-link-row"><span class="orig-link-note">原文（漢文）${fmtNum(raw.length)}字</span><a href="#" class="orig-link" role="button" aria-expanded="false" data-orig-toggle="${oid}">▶原文を見る</a></div><div class="orig-text-box" id="${oid}" hidden><div class="orig-box-head">原文（漢文）</div>${fOrig.html}</div></div>`;
+          } else {
+            const missNote = this.jaLoadFailed
+              ? '現代語訳データを読み込めなかったため、原文を表示しています。'
+              : 'この補闕逸文は現代語訳が未収録のため、原文を表示しています。';
+            html += `<div class="buque-item"><div class="buque-item-head"><span>${headLabel}</span><span style="font-weight:400;color:var(--text-muted);">${fmtNum(raw.length)}字</span></div><div class="info-notice partial" style="margin:0 0 5px;">${missNote}</div><div class="section-text-box">${fOrig.html}</div></div>`;
+          }
         }
       } else if (active) {
         const raw = (sections && sections[active]) || '';
         const chars = secChars[active] || raw.length;
-        html += `<div class="section-subhead"><span>${escHtml(active)}（${fmtNum(chars)}字）</span><span style="font-weight:400;color:var(--text-muted);font-size:11px;">${escHtml(pref.name)} · ${escHtml(pref.vol_label)}</span></div>`;
-        const f = this._formatTextHtml(raw, this._cardExpanded, 2800);
-        html += `<div class="section-text-box" id="card-section-text">${f.html || '<p style="color:var(--text-muted)">（本文なし）</p>'}</div>`;
-        if (f.truncated) {
-          html += `<button type="button" id="btn-card-more">続きを読む（残り ${fmtNum(f.remain)}字／全 ${fmtNum(raw.length)}字）</button>`;
+        const jaText = ((pref._jaSections || {})[active] || '').trim();
+        if (jaText) {
+          html += `<div class="section-subhead"><span>${escHtml(active)}<span class="ja-badge">現代語訳</span></span><span style="font-weight:400;color:var(--text-muted);font-size:11px;">${escHtml(pref.name)} · ${escHtml(pref.vol_label)} · 原文 ${fmtNum(chars)}字</span></div>`;
+          const f = this._formatTextHtml(jaText, this._cardExpanded, 2800);
+          html += `<div class="section-text-box is-ja" id="card-section-text">${f.html || '<p style="color:var(--text-muted)">（現代語訳なし）</p>'}</div>`;
+          if (f.truncated) {
+            html += `<button type="button" id="btn-card-more">続きを読む（残り ${fmtNum(f.remain)}字／全 ${fmtNum(jaText.length)}字）</button>`;
+          }
+          const fOrig = this._formatTextHtml(raw, true, 0);
+          html += `<div class="orig-link-row"><span class="orig-link-note">原文（漢文）${fmtNum(raw.length)}字</span><a href="#" class="orig-link" role="button" aria-expanded="false" data-orig-toggle="orig-section">▶原文を見る</a></div>`;
+          html += `<div class="orig-text-box" id="orig-section" hidden><div class="orig-box-head">原文（漢文）</div>${fOrig.html || '<p style="color:var(--text-muted)">（原文なし）</p>'}</div>`;
+        } else {
+          html += `<div class="section-subhead"><span>${escHtml(active)}（原文・${fmtNum(chars)}字）</span><span style="font-weight:400;color:var(--text-muted);font-size:11px;">${escHtml(pref.name)} · ${escHtml(pref.vol_label)}</span></div>`;
+          const missNote = raw && this.jaLoadFailed
+            ? '現代語訳データを読み込めなかったため、原文を表示しています。'
+            : 'この子目は現代語訳が未収録のため、原文を表示しています。';
+          if (raw) html += `<div class="info-notice partial" style="margin:0 0 5px;">${missNote}</div>`;
+          const f = this._formatTextHtml(raw, this._cardExpanded, 2800);
+          html += `<div class="section-text-box" id="card-section-text">${f.html || '<p style="color:var(--text-muted)">（本文なし）</p>'}</div>`;
+          if (f.truncated) {
+            html += `<button type="button" id="btn-card-more">続きを読む（残り ${fmtNum(f.remain)}字／全 ${fmtNum(raw.length)}字）</button>`;
+          }
         }
       }
       html += `</div>`;
@@ -1449,7 +1553,7 @@
           )
           .join('');
         if (!this.textsLoaded) {
-          listHtml += `<li style="padding:6px 12px;font-size:11px;color:var(--text-muted);background:rgba(43,38,34,0.04);">原文全文（約172万字）を読み込み中… 読み込み完了後に原文も検索できます</li>`;
+          listHtml += `<li style="padding:6px 12px;font-size:11px;color:var(--text-muted);background:rgba(43,38,34,0.04);">原文全文（約176万字）を読み込み中… 読み込み完了後に原文も検索できます</li>`;
         }
         resList.innerHTML = listHtml;
         resList.querySelectorAll('.search-res-item').forEach((li) => {

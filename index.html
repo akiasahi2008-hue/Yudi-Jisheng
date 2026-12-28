@@ -439,6 +439,94 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+    .ja-badge {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(46, 115, 87, 0.12);
+      border: 1px solid rgba(46, 115, 87, 0.3);
+      color: #1f5c43;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.65;
+      vertical-align: middle;
+      white-space: nowrap;
+      font-family: var(--sans-stack, sans-serif);
+    }
+    .section-text-box.is-ja {
+      font-size: 13px;
+      line-height: 1.9;
+      background: rgba(255, 253, 247, 0.86);
+    }
+    .orig-link-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .orig-link-note {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .orig-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(181, 69, 47, 0.42);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--vermilion);
+      font-family: var(--serif-stack);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .orig-link:hover {
+      background: var(--vermilion);
+      border-color: var(--vermilion);
+      color: #fff;
+      text-decoration: none;
+    }
+    .orig-text-box {
+      margin-top: 7px;
+      padding: 10px 12px;
+      border: 1px dashed rgba(181, 69, 47, 0.38);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.58);
+      font-family: var(--serif-stack);
+      font-size: 12.4px;
+      line-height: 1.85;
+      max-height: 38vh;
+      overflow-y: auto;
+      word-break: break-word;
+      color: var(--text-main);
+    }
+    .orig-text-box p {
+      margin: 0 0 0.55em;
+    }
+    .orig-text-box p:last-child {
+      margin-bottom: 0;
+    }
+    .orig-text-box .note-text {
+      color: #8a6d4a;
+      font-size: 0.9em;
+    }
+    .orig-box-head {
+      font-family: var(--sans-stack, sans-serif);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #8a6d4a;
+      margin-bottom: 6px;
     }
     /* Modal for Pipeline & GeoJSON Download */
     .pipeline-modal-backdrop {
@@ -955,7 +1043,7 @@
               <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/>
               <path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
-            <input id="inp-map-search" type="search" autocomplete="off" placeholder="府州 / 別称 / 県 / 子目 / 原文（例: 臨安, 建康, 碑記, 濠水, 補闕）" />
+            <input id="inp-map-search" type="search" autocomplete="off" placeholder="府州 / 別称 / 県 / 子目 / 原文（例: 臨安, 碑記, 濠水, 補闕）" />
           </div>
           <ul id="map-search-results" class="search-results-list is-hidden" role="listbox"></ul>
         </div>
@@ -1001,7 +1089,7 @@
 
         <div id="hover-tip" class="is-hidden" role="tooltip"></div>
 
-        <div id="gesture-guide">ホイールで拡大縮小 · 府州クリックで十二子目原文・補闕逸文・缺巻情報を表示 · 上部モードで「十二子目」「缺巻・補闕」分布へ切替</div>
+        <div id="gesture-guide">ホイールで拡大縮小 · 府州クリックで十二子目現代語訳・原文・補闕逸文・缺巻情報を表示 · 上部モードで「十二子目」「缺巻・補闕」分布へ切替</div>
       </div>
 
       <aside id="chronicle-pane" aria-label="十六路・府州詳細">
@@ -1027,7 +1115,7 @@
         </div>
 
         <div class="disclaimer-box">
-          ※本図は清道光二十九年（1849）甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）『輿地紀勝』二百巻を底本に、網絡檢索版（識典古籍）の全文を十二子目へ構造化した歴史GISです。目録で闕とする巻十三〜十六・五十一〜五十四・百三十六〜百四十四・百六十八〜百七十三・百九十三〜二百（全闕31巻）は岑建功『輿地紀勝補闕』（10巻）の逸文で部分補完し、巻五十（濠州）は断簡を残簡として収録しています。座標は南宋府州治所の現代近似値（現代行政区画の中心）です。底本の卷末目録は卷第二（臨安府）の一条を脱するが、卷二本文（31,848字、巻頭は欠く）が伝存するため目録を補い、卷2＝臨安府（行在所と同一座標のため表示のみ北西へずらす）として収録した。
+          ※本図は清道光二十九年（1849）甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）『輿地紀勝』二百巻を底本に、網絡檢索版（識典古籍）の全文を十二子目へ構造化した歴史GISです。目録で闕とする巻十三〜十六・五十一〜五十四・百三十六〜百四十四・百六十八〜百七十三・百九十三〜二百（全闕31巻）は岑建功『輿地紀勝補闕』（10巻）の逸文で部分補完し、巻五十（濠州）は断簡を残簡として収録しています。座標は南宋府州治所の現代近似値（現代行政区画の中心）です。底本の卷末目録は卷第二（臨安府）の一条を脱するが、卷二本文（31,848字、巻頭は欠く）が伝存するため目録を補い、卷2＝臨安府（行在所と同一座標のため表示のみ北西へずらす）として収録した。詳細カードの十二子目・補闕逸文は日本語現代語訳を標準表示し、各訳文の末尾にある「▶原文を見る」リンクから漢文原文を展開できる。
         </div>
       </aside>
     </main>
@@ -1050,7 +1138,7 @@
         <button id="act-close-modal" class="icon-close" type="button">✕</button>
       </div>
       <div style="font-size:13px;line-height:1.65;color:var(--text-main);">
-        <p style="margin-top:0;">南宋・王象之撰『輿地紀勝』全200巻（現存168巻）を十六路197府州軍監（行在所＋存巻165＋残簡1＋全闕30）に構造化し、各府州を十二子目（府州沿革・県沿革・風俗形勝・景物上・景物下・古跡・官吏・人物・仙釋・碑記・詩・四六）および補闕逸文へ分割したデータセットです。本文は識典古籍（shidianguji.com）公開の清道光二十九年甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）によります。底本の卷末目録は卷第二（臨安府）の一条を脱していますが、卷二本文（31,848字、巻頭欠落）が伝存するため目録を補い、卷2＝臨安府として収録しました（卷1行在所と併せて参照）。</p>
+        <p style="margin-top:0;">南宋・王象之撰『輿地紀勝』全200巻（現存168巻）を十六路197府州軍監（行在所＋存巻165＋残簡1＋全闕30）に構造化し、各府州を十二子目（府州沿革・県沿革・風俗形勝・景物上・景物下・古跡・官吏・人物・仙釋・碑記・詩・四六）および補闕逸文へ分割したデータセットです。本文は識典古籍（shidianguji.com）公開の清道光二十九年甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）によります。底本の卷末目録は卷第二（臨安府）の一条を脱していますが、卷二本文（31,848字、巻頭欠落）が伝存するため目録を補い、卷2＝臨安府として収録しました（卷1行在所と併せて参照）。十二子目・補闕逸文の現代語訳（日本語）を収録し、詳細カードでは訳文を標準表示して、各訳文末の「▶原文を見る」リンクから漢文原文を展開できます。</p>
 
         <div style="margin:12px 0 16px;padding:12px 16px;background:rgba(43,38,34,0.05);border:1px solid rgba(181,69,47,0.22);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div>
@@ -1059,7 +1147,7 @@
               <span>GitHub リポジトリ（オープンソース・全データ・解析スクリプト）</span>
             </div>
             <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
-              構造化JSON・CSV・GeoJSON・原文取得／データ構築スクリプト一式を公開しています。
+              構造化JSON・CSV・GeoJSON・原文取得／データ構築／現代語訳生成スクリプト一式を公開しています。
             </div>
           </div>
           <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;background:var(--vermilion);color:#fff;text-decoration:none;font-weight:600;font-size:12.5px;padding:7px 14px;border-radius:7px;box-shadow:0 2px 6px rgba(181,69,47,0.3);white-space:nowrap;">
@@ -1072,7 +1160,7 @@
           <div class="stat-card">
             <div class="stat-lbl">① 府州軍監・十二子目構造化</div>
             <div class="stat-val">16路 / 197府州</div>
-            <div class="stat-sub">存巻167（残簡1）・全闕30 ／ 本文 1,759,366字</div>
+            <div class="stat-sub">存巻167（残簡1）・全闕30 ／ 本文 1,759,366字＋補闕46,533字の現代語訳</div>
           </div>
           <div class="stat-card">
             <div class="stat-lbl">② 缺巻・補闕逸文</div>
@@ -1093,7 +1181,8 @@
             <a href="data/yudi_prefectures.json" download>yudi_prefectures.json</a> /
             <a href="data/yudi_buque.json" download>yudi_buque.json</a> /
             <a href="data/yudi_daos.json" download>yudi_daos.json</a> /
-            <a href="data/yudi_missing.json" download>yudi_missing.json</a>
+            <a href="data/yudi_missing.json" download>yudi_missing.json</a> /
+            <a href="data/yudi_translations_ja.json" download>yudi_translations_ja.json</a>（現代語訳）
           </li>
           <li><strong>標準 RFC 7946 GeoJSON (<code>geojson/</code>)</strong>:
             <a href="geojson/route_regions.geojson" download>route_regions.geojson</a>（十六路ポリゴン） /
@@ -1104,6 +1193,7 @@
           <li><strong>解析スクリプト (<code>scripts/</code>)</strong>:
             <a href="scripts/01_fetch_texts.py" download>01_fetch_texts.py</a>（識典古籍 全262章の取得） /
             <a href="scripts/02_build_dataset.py" download>02_build_dataset.py</a>（十二子目分割・補闕割当・欠巻処理） /
+            <a href="scripts/03_translate_to_japanese.py" download>03_translate_to_japanese.py</a>（現代語訳生成・キャッシュ付き） /
             <a href="scripts/yudi_config.py" download>yudi_config.py</a>（十六路・卷次・座標・欠巻設定）
           </li>
           <li><strong>GitHub リポジトリ</strong>:
@@ -1115,9 +1205,9 @@
     </div>
   </div>
 
-  <script src="js/china_geo_data.js?v=20261228a"></script>
-  <script src="js/yudi_atlas_data.js?v=20261228a"></script>
-  <script src="js/search_norm.js?v=20261228a"></script>
-  <script src="js/app.js?v=20261228a"></script>
+  <script src="js/china_geo_data.js?v=20261228b"></script>
+  <script src="js/yudi_atlas_data.js?v=20261228b"></script>
+  <script src="js/search_norm.js?v=20261228b"></script>
+  <script src="js/app.js?v=20261228b"></script>
 </body>
 </html>
