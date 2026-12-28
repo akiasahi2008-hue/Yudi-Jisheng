@@ -229,8 +229,10 @@ SECTION_PATTERNS = [
     ("古跡", r"古[跡迹蹟](?=[：:\n]|[^\u3000-\u303f〕。，、)])"),
     ("官吏上", r"官吏上"),
     ("官吏下", r"官吏下"),
-    ("官吏", r"官吏(?=[：:\n]|[^\u4e0a\u4e0b])"),
-    ("人物", r"人物(?=[：:\n]|[^\u4e0a\u4e2d\u4e0b\u7e41\u76db])"),
+    ("官吏", r"官吏(?=[：:\n]|[^\u4e0a\u4e0b\u9580])"),
+    # 「人物富繁」「人物風流」等の本文語を子目見出しと誤認しないよう、
+    # 見出し直後の助字・形容語を除外する（人名・朝代名は許可）。
+    ("人物", r"(?:(?<![\u4e00-\u9fff])|(?<=楚)|(?<=州)|(?<=吏))人物(?![上中下繁盛富風稠俊等秀華物士多賢冠衣敵載自與純屹閒宜之門])"),
     ("仙釋", r"仙釋[：:]?"),
     ("碑記", r"碑記[，,：:]?"),
     ("詩", r"(?:^|\n)詩(?:[：:上中下、，]|\n|$)|(?<=\n)(?:古詩|本朝人詩|本朝詩)[：:]"),
@@ -251,8 +253,53 @@ def find_head(rx, text, start):
     return None
 
 
-def split_sections(text: str, pref_name: str = ''):
+# 底本（文選樓影宋鈔本）のOCRで子目見出し行が脱落した巻の、内容に基づく境界。
+# 見出しそのものは補わず、本文中の一意なアンカー位置で十二子目を復元する。
+# 対象: 卷一百五十五 遂寧府（見出しは「府沿革：」のみで、他の子目見出しが原文に無い）。
+CURATED_SECTION_STARTS = {
+    ("遂寧府", 155): [
+        ("縣沿革", "〔倚郭。輿地廣記云：本漢廣漢縣地，後分置德陽縣"),
+        ("風俗形勝", "劔南大鎭"),
+        ("景物上", "雪樓、〔在郡治。〕"),
+        ("景物下", "盡心堂、〔在漕臺。〕"),
+        ("古跡", "張九宗書臺、〔在府城"),
+        ("官吏", "唐杜承志、〔唐武后時"),
+        ("人物", "晉龔頴、〔南史孝義傳"),
+        ("仙釋", "嚴君平、〔蓬溪縣棲眞觀"),
+        ("碑記", "唐張九宗題記。〔在府東崇元觀"),
+        ("詩", "誰解登高問上元"),
+        ("四六", "武信舊藩，遂甯新府"),
+    ],
+}
+
+
+def _split_by_curation(text: str, starts):
+    """一意な本文アンカー列で子目を切り出す。失敗時は None。"""
+    pos = []
+    cur = 0
+    for key, anchor in starts:
+        i = text.find(anchor, cur)
+        if i < 0 or text.find(anchor, i + 1) >= 0:
+            return None
+        pos.append((key, i))
+        cur = i + len(anchor)
+    sections = []
+    first = pos[0][1]
+    if first > 0:
+        sections.append(("府州沿革", text[:first].strip()))
+    for j, (key, s) in enumerate(pos):
+        end = pos[j + 1][1] if j + 1 < len(pos) else len(text)
+        sections.append((key, text[s:end].strip()))
+    return "", sections
+
+
+def split_sections(text: str, pref_name: str = '', vol=None):
     """returns (header, [(key, body_without_heading), ...])  canonical order."""
+    starts = CURATED_SECTION_STARTS.get((pref_name, vol))
+    if starts:
+        curated = _split_by_curation(text, starts)
+        if curated is not None:
+            return curated
     compiled = [(k, re.compile(p)) for k, p in SECTION_PATTERNS]
     found = []
     cur = 0
@@ -515,7 +562,7 @@ def main():
             ent = by_name[name]
             ent["vols"].append(v)
             if text:
-                header, secs = split_sections(text, name)
+                header, secs = split_sections(text, name, v)
                 for k, body in secs:
                     if k in ent["sections"]:
                         ent["sections"][k] += "\n" + body
@@ -532,7 +579,7 @@ def main():
             "sections": {}, "raw_texts": [],
         }
         if text:
-            header, secs = split_sections(text, name)
+            header, secs = split_sections(text, name, v)
             ent["header"] = header
             for k, body in secs:
                 ent["sections"][k] = body
@@ -558,7 +605,7 @@ def main():
             # 断簡の冒頭「濠州，領縣二，治鍾離縣。沿革：鍾離縣…」は府州沿革の見出し。
             # 「縣。沿革」が縣沿革と誤認されないよう「府州沿革：」を明示して区切る。
             text = re.sub(r"^(.*?領縣[^。\n]{0,16})。沿革[：:]", r"\1。\n府州沿革：\n", text, count=1)
-            header, secs = split_sections(text, pp["name"])
+            header, secs = split_sections(text, pp["name"], v)
             ent["header"] = header
             for k, body in secs:
                 ent["sections"][k] = body

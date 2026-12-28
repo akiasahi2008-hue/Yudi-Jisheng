@@ -310,6 +310,81 @@ def _looks_like_admin_place(t: str, m: re.Match, term: str) -> bool:
     return bool(re.search(r"縣|鎭|鎮|鄉|驛|寨|場", post[:10]) and ADMIN_PRE.search(pre))
 
 
+_PLAIN_RE = re.compile(r"[〔〕\[\]丨\s]")
+
+
+def _plain(s: str) -> str:
+    """Remove OCR/editorial brackets and whitespace for context checks."""
+    return _PLAIN_RE.sub("", s)
+
+
+def _ctx(t: str, m: re.Match, back: int = 14, fwd: int = 14) -> tuple[str, str]:
+    return (
+        _plain(t[max(0, m.start() - back):m.start()]),
+        _plain(t[m.end():m.end() + fwd]),
+    )
+
+
+def _cpost(t: str, m: re.Match, n: int = 20) -> str:
+    """Plain text immediately after a match, skipping interpolated source notes.
+
+    ``銀〔入閘云。〕城監`` -> annotation skipped -> ``城監...``
+    ``〕〔`` OCR-split -> only bracket chars dropped, following body kept.
+    """
+    raw = t[m.end():min(len(t), m.end() + n + 100)]
+    had_close = False
+    while raw[:1] in ("〕", "]"):
+        had_close = True
+        raw = raw[1:]
+    guard = 0
+    while raw[:1] in ("〔", "[") and not had_close and guard < 4:
+        m2 = re.search(r"[〕\]]", raw[1:])
+        if not m2:
+            return ""
+        raw = raw[m2.end() + 1:]
+        guard += 1
+        while raw[:1] in ("〕", "]"):
+            raw = raw[1:]
+    if raw[:1] in ("〔", "["):
+        raw = raw[1:]
+    return _plain(raw)[:n]
+
+
+# 地名接尾辞。鉱山・坑・冶・場・穴など採掘/生産語は地名扱いと分離する。
+TOPO_CH = (
+    r"山|嶺|峰|峯|溪|洞|巖|岩|寺|院|觀|庵|橋|亭|坊|驛|州|郡|縣|城|門|江|河|湖|潭|洲|"
+    r"浦|塘|臺|樓|閣|軒|堂|齋|宮|殿|廟|祠|墓|宅|里|鄉|村|鎮|鎭|戍|關|峽|谷|原|野|"
+    r"岡|崗|川|源|坡|堆|梁|灣|瀨|港|溝|寨|隘|磯|渡|津|澗|陂|堰|渠|瀆|井|泉|池"
+)
+TOPO_NATURAL = (
+    r"山|嶺|峰|峯|溪|洞|巖|岩|江|河|湖|潭|洲|浦|塘|源|岡|崗|坡|堆|梁|灣|瀨|港|溝|"
+    r"寨|隘|井|泉|池"
+)
+TOPO_DIRECT = re.compile(r"^(?:" + TOPO_CH + r")")
+TOPO_NATURAL_DIRECT = re.compile(r"^(?:" + TOPO_NATURAL + r")")
+TOPO_NEG = (
+    r"而|以|之|於|于|在|者|其|此|是|有|無|不|未|至|到|入|出|産|產|生|若|如|似|猶|"
+    r"類|同|與|爲|謂|曰|名|號|作|鑄|造|採|采|煎|煮|烹|淘|鍊|煉|取|多|盛|饒|皆|可|宜|"
+    r"用|得|見|聞|發|自|從|由|蓋|凡|亦|又|復|尚|惟|唯|北|南|東|西|上|下|前|後|臨|"
+    r"近|對|望|俯|瞰|依|傍|旁|連|接|通|抵|距|去|隔|跨|越|繞|環|夾|帶|經|過|流|注|合|"
+    r"會|藏|長|種|植"
+)
+TOPO_NEAR = re.compile(r"^(?!(?:" + TOPO_NEG + r"))[^。；，、\n]{1,2}(?:" + TOPO_NATURAL + r")")
+TOPO_NAMED = re.compile(r"^[，、]?山名(?:也|云|曰)?")
+
+
+def _is_topo(cp: str, natural_only: bool = False) -> bool:
+    if TOPO_NAMED.match(cp):
+        return True
+    if natural_only:
+        if TOPO_NATURAL_DIRECT.match(cp):
+            return True
+        return bool(TOPO_NEAR.match(cp))
+    if TOPO_DIRECT.match(cp):
+        return True
+    return bool(TOPO_NEAR.match(cp))
+
+
 def _find_hits(p: dict, pattern: re.Pattern, sections: tuple[str, ...], check) -> list[dict]:
     hits: list[dict] = []
     for k in sections:
@@ -330,23 +405,53 @@ MIN_TERMS = [
     "自然銅", "膽礬", "石膽",
 ]
 MIN_RE = _make_re(MIN_TERMS)
-MIN_CUE_BEFORE = re.compile(
-    r"(出|產|産|生|多|饒|盛|貢|坑|場|礦|鑛|冶|鑄|鍊|煉|淘|採|煎|烹|穴|脈|苗|土産|土產|歲貢|常貢|所出|所產|亦出|亦產|頗多|尤多|最多|皆出|皆產|有)[^。；\n]{0,4}$"
-)
-MIN_CUE_AFTER = re.compile(r"^[^。；\n]{0,4}(坑|場|礦|鑛|冶|穴|脈|苗|窟|課|稅|稅場)")
+MIN_METAL = ("金", "銀", "銅", "鐵", "鉄", "錫", "鉛", "水銀")
 MIN_BAD_POST = re.compile(
-    r"^(像|鐘|鍾|碑|佛|印|鼓|柱|塔|爐|瓶|壺|釜|鼎|鏡|盤|盆|弩|刀|劍|鈴|車|身|鉢|鐸|杖|剛|精|丹|母|星|烏|雞|魚|鳥|獸|鎖|甲|牌|錢|幣|帶|紫|吾|華|谿|壇|庭|牛|玉|聲|人|兵|虜|使|主|朝|國|帛|青|宴|命|賚|爵|色|光|碧|字|書|口|牙|舌|胸|骨|眼|面|山|嶺|溪|洞|巖|寺|院|觀|庵|橋|亭|坊|驛|州|縣|城|江|水|潭|湖|洲|浦|門|塘|臺|樓|閣|軒|堂|齋|宮|殿|廟|祠|墓|宅|里|鄉|村|鎮|戍|關|峽|谷|原|野|泉|池|磯|渡|津|澗|類|鬛|碌|流|沙|陵|岡|崗|井|雀|銅|虎|符|石|羅|座|漢|者)"
+    r"^(?:像|塔|鐘|鍾|爐|鏡|碑|佛|印|鼓|柱|瓶|壺|釜|鼎|盤|盆|弩|刀|劍|鈴|車|身|鉢|"
+    r"鐸|杖|剛|精|丹|母|星|烏|雞|魚|鳥|獸|鎖|甲|牌|錢|幣|帶|紫|吾|華|谿|壇|庭|牛|馬|"
+    r"羊|玉|聲|人|兵|虜|使|主|朝|國|帛|青|宴|命|賚|爵|色|光|碧|字|書|口|牙|舌|胸|骨|"
+    r"眼|面|山|嶺|溪|洞|巖|岩|寺|院|觀|庵|橋|亭|坊|驛|州|郡|縣|城|江|水|潭|湖|洲|浦|門|"
+    r"塘|臺|樓|閣|軒|堂|齋|宮|殿|廟|祠|墓|宅|里|鄉|村|鎮|鎭|戍|關|峽|谷|原|野|泉|池|"
+    r"磯|渡|津|澗|類|鬛|碌|流|沙|陵|岡|崗|井|雀|虎|符|石|羅|座|漢|者|梁|峴|川|藏|"
+    r"鑊|索|船|牀|床|巾|箱|匳|器|飾|簪|釵|串|章|履|磐|磬|牌|鵝|龜|蟹|龍|豹|鹿|鶴|猿|"
+    r"猴|花|草|竹|蓮|葉|笋|筍|芙蓉|鱗|角|皮|牙|尾|羽|翼|火|寶|珠|錦|絲|線|繩|欄|瑞|"
+    r"祥|斗|合|蠶|繭|鯽|戟|騎|閨|柅|䃍|輪|記|槍|物|膏|液|籄|含|爲|御容|經|簡|菩薩|老君|明皇|天尊|羅漢)"
 )
-MIN_BAD_PRE = re.compile(r"(如|似|若|無|不|非|擊|鳴|聲|塗|鎏|描|貼|泥|變|化|作|為|謂|號|名|曰|偽|假|寓|卓|飛|駐|布|挂|掛|振)[^。；\n]{0,2}$")
+MIN_PAIR_OBJ = re.compile(
+    r"^(?:金|銀|銅|鐵|鉄|錫|鉛|玉|珠){0,3}藏?(?:魚|鳥|獸|龜|蟹|龍|虎|豹|鹿|鶴|猿|猴|"
+    r"花|草|竹|蓮|葉|笋|筍|鱗|角|皮|骨|牙|尾|羽|翼|火|寶|珠|錦|絲|線|繩|牀|床|錢|幣|"
+    r"印|符|章|帶|鎖|甲|牌|巾|箱|器|飾|鏡|碑|鐘|爐|塔|像|御容|星|烏|雞|鵝|馬|牛|羊)"
+)
+MIN_ARTIFACT_TARGET = re.compile(
+    r"^[^；，、\n]{0,8}(?:像|御容|佛|菩薩|老君|明皇|天尊|羅漢|塔|鐘|爐|鏡|碑|印|錢|幣|釋迦)"
+)
+MIN_BAD_PRE = re.compile(
+    r"(如|似|若|無|不|非|類|猶|同|宛若|擊|鳴|聲|塗|鎏|描|貼|泥|變|化|作|為|謂|號|名|"
+    r"曰|偽|假|寓|卓|飛|駐|布|挂|掛|振|百鍊|至于|至於|鑄)[^。；，、\n]{0,2}$"
+)
+MIN_CONTAINER_PRE = re.compile(
+    r"(?:塔|函|匣|盒|合|壺|瓶|池)[^。；\n]{0,18}(?:內|中)有$"
+)
+MIN_CUE_BEFORE = re.compile(
+    r"(出|產|産|生|貢|坑|場|礦|鑛|冶|鑄|鍊|煉|淘|採|采|取|煎|烹)[^。；\n]{0,4}$"
+    r"|(多|饒|盛|土産|土產|歲貢|常貢|所出|所產|亦出|亦產|頗多|尤多|最多|皆出|皆產|穴|脈|苗)[^。；，、\n]{0,4}$"
+)
+MIN_CUE_YOU = re.compile(r"有(?:[^。；，、\n]{0,2}$|[^。；，、\n]{1,2}、[^。；，、\n]{0,2}$)")
+MIN_CUE_AFTER = re.compile(r"^[^。；，、\n]{0,4}(坑|場|礦|鑛|冶|穴|脈|苗|窟|課|稅|稅場)")
+MIN_WUXING_POST = re.compile(r"^(?:生水|生火|生木|生土|生金)")
 
 
 def check_minerals(p: dict, t: str, m: re.Match) -> bool:
     term = m.group(0)
-    pre = t[max(0, m.start() - 14):m.start()]
-    post = t[m.end():m.end() + 12]
-    if not (MIN_CUE_BEFORE.search(pre) or MIN_CUE_AFTER.search(post)):
+    pre, post = _ctx(t, m, 14, 14)
+    cp = _cpost(t, m, 18)
+    if not (MIN_CUE_BEFORE.search(pre) or MIN_CUE_YOU.search(pre) or MIN_CUE_AFTER.search(post)):
         return True
-    if MIN_BAD_POST.match(post) or MIN_BAD_PRE.search(pre):
+    if MIN_BAD_PRE.search(pre) or MIN_CONTAINER_PRE.search(pre):
+        return True
+    if MIN_BAD_POST.match(cp) or MIN_WUXING_POST.match(cp) or _is_topo(cp) or MIN_PAIR_OBJ.match(cp):
+        return True
+    if term in MIN_METAL and MIN_ARTIFACT_TARGET.match(post):
         return True
     if len(term) >= 2 and _looks_like_admin_place(t, m, term):
         return True
@@ -361,23 +466,30 @@ TEA_TERMS = [
     "官焙", "茶品", "茶貢", "茶租", "茶錢", "茶湯", "茶藥", "茶果",
 ]
 TEA_RE = _make_re(TEA_TERMS, "茶")
-TEA_SINGLE = re.compile(
-    r"(貢|產|産|出|種|植|採|煎|焙|榷|稅|課|利|園|場|戶|馬|倉|額|綱|引|鈔|市|商|販|籠|品|租|錢)[^。；\n]{0,3}$"
-    r"|^[^。；\n]{0,2}(園|場|焙|戶|稅|課|利|法|馬|禁|倉|額|綱|引|鈔|市|商|販|貢|芽|苗|品|租|錢)"
-)
-TEA_PLACE_BAD = re.compile(r"^[陵山嶺溪亭坊橋塢驛洞巖寺院庵觀縣鹽事司]")
+TEA_PLACE_BAD = re.compile(r"^[陵山嶺溪亭坊橋塢驛洞巖岩寺院庵觀縣鹽事]")
 
 
 def check_tea(p: dict, t: str, m: re.Match) -> bool:
     term = m.group(0)
-    pre = t[max(0, m.start() - 10):m.start()]
-    post = t[m.end():m.end() + 8]
-    if term == "茶":
-        if TEA_PLACE_BAD.match(post) or not TEA_SINGLE.search(pre + "茶" + post):
-            return True
-    if PLACE_RE.match(post) and term not in ("茶場", "茶園", "茶焙", "茶市"):
+    pre, post = _ctx(t, m, 10, 8)
+    cp = _cpost(t, m, 14)
+    if term not in ("茶馬", "茶事") and TEA_PLACE_BAD.match(cp):
         return True
-    if _looks_like_admin_place(t, m, term):
+    if term == "茶":
+        ok = (
+            re.search(r"(貢|產|産|出|種|植|採|煎|焙|榷|稅|課|利|烝|蒸|煮|宜|造)[^。；，、\n]{0,3}$", pre)
+            or re.search(
+                r"^(?:園|場|焙|戶|稅|課|利|法|馬|禁|倉|額|綱|引|鈔|市|商|販|貢|芽|苗|品|租|錢|草|經|米|楮|湯|藥|果)",
+                post,
+            )
+            or re.search(r"紫[笋筍]$", pre)
+            or (re.search(r"^[^。；\n]{0,3}貢", post) and ("紫笋" in pre or "紫筍" in pre))
+        )
+        if not ok:
+            return True
+    if PLACE_RE.match(cp) and term not in ("茶場", "茶園", "茶焙", "茶市"):
+        return True
+    if len(term) >= 2 and _looks_like_admin_place(t, m, term):
         return True
     return False
 
@@ -389,29 +501,40 @@ SALT_TERMS = [
     "煮鹽", "煎鹽", "產鹽", "産鹽", "出鹽", "採鹽", "榷鹽",
 ]
 SALT_RE = _make_re(SALT_TERMS, "鹽")
-SALT_SINGLE = re.compile(
-    r"(煮|煎|產|産|出|採|榷)[^。；\n]{0,3}$|^[^。；\n]{0,2}(場|井|池|泉|課|利|鐵|法|額|倉|販|商|鈔|引|戶|丁|稅|禁|鹵|漕|母|工)"
-)
-SALT_PLACE_BAD = re.compile(r"^[官亭城瀆縣溪山嶺橋坊驛洞巖寺院]")
+SALT_PLACE_BAD = re.compile(r"^[官亭瀆縣溪山嶺橋坊驛洞巖岩寺院庵觀]")
 
 
 def check_salt(p: dict, t: str, m: re.Match) -> bool:
     term = m.group(0)
-    pre = t[max(0, m.start() - 12):m.start()]
-    post = t[m.end():m.end() + 10]
+    pre, post = _ctx(t, m, 12, 10)
+    cp = _cpost(t, m, 14)
     if term == "鹽":
-        if SALT_PLACE_BAD.match(post) or re.search(r"[海茶]$", pre):
+        ok = (
+            re.search(r"(煮|煎|產|産|出|採|榷|魚|傘子)[^。；，、\n]{0,2}$", pre)
+            or re.search(
+                r"^(?:場|井|池|泉|課|利|鐵|法|額|倉|販|商|鈔|引|戶|丁|稅|禁|鹵|漕|母|工|監)",
+                post,
+            )
+            or cp.startswith("城監")
+        )
+        if (SALT_PLACE_BAD.match(cp) and not cp.startswith("城監")) or not ok:
             return True
-        if not SALT_SINGLE.search(pre + "鹽" + post):
+        if cp.startswith("城監"):
+            return False
+    if pre.endswith("海") and re.match(r"^[令縣城]", cp):
+        return True
+    if term in ("海鹽", "鹽城") and re.match(r"^[縣城令尉]", cp):
+        return True
+    verb_terms = ("煮鹽", "煎鹽", "產鹽", "産鹽", "出鹽", "採鹽", "榷鹽")
+    if term not in verb_terms:
+        if PLACE_RE.match(cp):
             return True
-    if term == "海鹽" and re.match(r"^[縣城]", post):
-        return True
-    if PLACE_RE.match(post) and term not in ("鹽場", "鹽井", "鹽池", "鹽泉", "鹽倉"):
-        return True
-    if len(term) >= 2 and _has_county(p, term):
-        return True
-    if len(term) >= 2 and _looks_like_admin_place(t, m, term):
-        return True
+        if _is_topo(cp, natural_only=True):
+            return True
+        if len(term) >= 2 and _has_county(p, term):
+            return True
+        if len(term) >= 2 and _looks_like_admin_place(t, m, term):
+            return True
     return False
 
 
@@ -427,28 +550,31 @@ MED_TERMS = [
     "藥酒", "藥丸", "丹藥",
 ]
 MED_RE = _make_re(MED_TERMS, "藥")
-MED_PLACE_BAD = re.compile(r"^[師王者山嶺溪洞巖寺院觀庵橋亭坊市肆園圃縣]")
-MED_SINGLE = re.compile(
-    r"(採|合|煉|鍊|種|製|入|服|餌|產|産|出|貢|多|盛|生|諸|百|良|仙|靈)[^。；\n]{0,2}$"
-    r"|^[^。；\n]{0,2}(材|草|品|物|園|圃|市|肆|戶|商|丸|酒|丹)"
+MED_BAD_POST = re.compile(
+    r"^(?:神|山|嶺|溪|洞|巖|岩|寺|院|觀|庵|橋|亭|坊|井|泉|池|岡|崗|峯|峰|坡|堆|源|碑|記|"
+    r"賦|詩|文|杯|村|鎮|鎭|驛|縣|城|門|溝|港|寨|隘|市|江|川|殿|壇|臺|樓|閣|堂|齋|宮|廟|"
+    r"祠|墓|宅|里|鄉|戍|關|峽|谷|原|野|田|壤|譜|爲之|慈|槽)"
 )
-MED_BAD_PRE = re.compile(r"(曰|名|號|稱|為|謂|作)[^。；\n]{0,1}$")
-MED_BAD_POST = re.compile(r"^(神|山|嶺|溪|洞|巖|寺|院|觀|庵|橋|亭|坊|井|泉|池|岡|崗|峯|峰|坡|堆|源|碑|記|賦|詩|文|杯|村|鎮|驛|縣|城|門)")
+MED_BAD_PRE = re.compile(r"(曰|名|號|稱|為|謂|作|如|似|若|宛若|猶|類|同|與)[^。；，、\n]{0,2}$")
 
 
 def check_medicine(p: dict, t: str, m: re.Match) -> bool:
     term = m.group(0)
-    pre = t[max(0, m.start() - 10):m.start()]
-    post = t[m.end():m.end() + 10]
+    pre, post = _ctx(t, m, 10, 10)
+    cp = _cpost(t, m, 14)
     allowed_place = ("藥市", "藥園", "藥圃", "藥肆")
     if term in ("藥師", "藥王") or MED_BAD_PRE.search(pre):
         return True
     if term == "藥":
-        if MED_PLACE_BAD.match(post) or not MED_SINGLE.search(pre + "藥" + post):
-            return True
-    if MED_BAD_POST.match(post) and term not in allowed_place:
         return True
-    if PLACE_RE.match(post) and term not in allowed_place:
+    # 「半夏」は薬草名だが時季（夏の半ば）の用法と区別する
+    if term == "半夏" and re.match(r"^(?:有泉|泉|日|月|時|節|暑)", cp):
+        return True
+    if MED_BAD_POST.match(cp) and term not in allowed_place:
+        return True
+    if term not in allowed_place and (PLACE_RE.match(cp) or _is_topo(cp, natural_only=True)):
+        return True
+    if term not in allowed_place and re.match(r"^[^。；，、\n]{0,2}(?:同|氣|香銷)", post):
         return True
     if len(term) >= 2 and _has_county(p, term):
         return True
@@ -467,26 +593,50 @@ FAUNA_TERMS = [
 ]
 FAUNA_RE = _make_re(FAUNA_TERMS)
 FAUNA_BAD_POST = re.compile(
-    r"^(州|山|嶺|溪|洞|巖|寺|院|觀|庵|橋|亭|坊|驛|陵|丘|跑|頭|林|口|牙|尾|皮|骨|角|革|像|車|馬|笏|床|棋|戲|形|勢|類|之|而|不|無|非|如|似|若|者|也|焉|矣|縣|郡|池|泉|潭|湖|洲|浦|門|塘|臺|樓|閣|軒|堂|齋|宮|殿|廟|祠|墓|宅|里|鄉|村|鎮|戍|關|峽|谷|原|野|峰|峯|鎭|井|源|灘|磯|坡|堆|尖|岡|崗|臼|杯|賦|書|公|人|士|事|疁|慶)"
+    r"^(?:州|山|嶺|溪|洞|巖|岩|寺|院|觀|庵|橋|亭|坊|驛|陵|丘|跑|頭|林|口|牙|尾|皮|骨|角|"
+    r"革|像|車|馬|笏|床|棋|戲|形|勢|類|之|而|不|無|非|如|似|若|者|也|焉|矣|縣|郡|池|"
+    r"泉|潭|湖|洲|浦|門|塘|臺|樓|閣|軒|堂|齋|宮|殿|廟|祠|墓|宅|里|鄉|村|鎮|鎭|戍|關|"
+    r"峽|谷|原|野|峰|峯|井|源|灘|磯|坡|堆|尖|岡|崗|臼|杯|賦|書|公|人|士|事|疁|慶|石|"
+    r"田|川|眞|真|赤)"
 )
-FAUNA_SINGLE = re.compile(r"(多|有|產|産|出|貢|獻|馴|養|獲|生|棲|群|無數|甚多|尤多|頗多)[^。；\n]{0,2}$")
-FAUNA_SINGLE_BAD_PRE = re.compile(r"(石|金|銅|鐵|木|土|玉|畫|雕|塑|泥|紙|布|燈|章|得|如|似|若|類|形|龍)[^。；\n]{0,1}$")
+FAUNA_BAD_PRE_SIM = re.compile(r"(如|似|若|類|猶|形|狀)[^。；，、\n]{0,2}$")
+FAUNA_BAD_PRE_OBJ = re.compile(
+    r"(畫|雕|鐫|刻|塑|鑄|繪|繡|泥|紙|布|燈|石|木|金|銅|鐵|土|玉)[^。；，、\n]{0,1}$"
+)
+FAUNA_SINGLE = re.compile(
+    r"(多|有|產|産|出|貢|獻|馴|養|獲|生|棲|群|無數|甚多|尤多|頗多)[^。；，、\n]{0,1}$"
+)
+FAUNA_SINGLE_BAD_PRE = re.compile(
+    r"(石|金|銅|鐵|木|土|玉|畫|雕|塑|泥|紙|布|燈|章|得|如|似|若|類|形|龍)[^。；，、\n]{0,1}$"
+)
 
 
 def check_fauna(p: dict, t: str, m: re.Match) -> bool:
     term = m.group(0)
-    pre = t[max(0, m.start() - 12):m.start()]
-    post = t[m.end():m.end() + 10]
-    if FAUNA_BAD_POST.match(post):
+    pre, post = _ctx(t, m, 12, 10)
+    cp = _cpost(t, m, 14)
+    if FAUNA_BAD_POST.match(cp):
+        return True
+    if FAUNA_BAD_PRE_SIM.search(pre) or FAUNA_BAD_PRE_OBJ.search(pre):
         return True
     if term == "白虎" and re.search(r"豪族|嚴白虎|白虎士|白虎人|白虎事", pre + term + post[:2]):
         return True
     if term == "白象" and post.startswith("。"):
         return True
+    if term == "白鶴" and cp.startswith("眞人"):
+        return True
+    if term == "白猿" and cp.startswith("曰"):
+        return True
+    if term == "金烏" and cp.startswith("赤"):
+        return True
+    if term == "嘉魚" and pre.endswith("黃州、") and cp.startswith("、江夏"):
+        return True
     if term in ("象", "虎", "鱷"):
         if FAUNA_SINGLE_BAD_PRE.search(pre) or not FAUNA_SINGLE.search(pre):
             return True
-        if term == "象" and re.match(r"^。(郡|縣|州)", post):
+        if term == "象" and re.match(r"^[，。]", cp):
+            return True
+        if term == "虎" and pre.endswith("黃") and (cp.startswith("，") or cp.startswith("川")):
             return True
     if len(term) >= 2 and _has_county(p, term):
         return True
