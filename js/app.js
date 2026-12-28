@@ -3,13 +3,14 @@
  *
  * - 十六路・197府州軍監（行在所／存巻／残簡／全闕）の政区図
  * - 十二子目（府州沿革・県沿革・風俗形勝・景物上下・古跡・官吏・人物・仙釋・碑記・詩・四六）の分布比較
- * - 缺巻32巻（全闕31巻＋巻50濠州断簡）・岑建功『補闕』逸文70段の可視化
- * - 現代語訳（日本語）＋「▶原文を見る」トグル付き原文全文（約176万字）の遅延読込
+ * - 缺巻31巻（＋残簡1巻〔卷50濠州〕＝目録上欠32巻）・岑建功『補闕』逸文70段（69府州割当）の可視化
+ * - 現代語訳（日本語・AI生成）＋「▶原文を見る」トグル付き原文全文（約176万字）の遅延読込
  * - 府州別タブ表示・原文全文検索
  */
 (function () {
   'use strict';
 
+  const ASSET_VER = '20261228d';
   const RAD_TO_DEG = 180 / Math.PI;
   const DEG_TO_RAD = Math.PI / 180;
 
@@ -179,10 +180,10 @@
       }
       for (const p of this.data.prefectures) {
         let [sx, sy] = this.projector.toScreen(p.coord[0], p.coord[1]);
-        // 行在所と臨安府は同一座標（杭州）のため、行在所の表示アンカーだけ北西へずらす
+        // 行在所 [120.14, 30.23] と臨安府 [120.16, 30.25] は近接するため、低ズームでも重ならないよう表示アンカーを北西へずらす
         if (p.id === '行在所') {
-          sx -= 16;
-          sy -= 11;
+          sx -= 14;
+          sy -= 10;
         }
         p._sx = sx;
         p._sy = sy;
@@ -223,7 +224,7 @@
       }
       this._loadingTextsScript = true;
       const s = document.createElement('script');
-      s.src = 'js/yudi_atlas_texts.js?v=20261228c';
+      s.src = `js/yudi_atlas_texts.js?v=${ASSET_VER}`;
       s.async = true;
       s.onload = () => {
         this._loadingTextsScript = false;
@@ -244,7 +245,7 @@
       }
       this._loadingJaScript = true;
       const s = document.createElement('script');
-      s.src = 'js/yudi_atlas_ja.js?v=20261228c';
+      s.src = `js/yudi_atlas_ja.js?v=${ASSET_VER}`;
       s.async = true;
       s.onload = () => {
         this._loadingJaScript = false;
@@ -1352,7 +1353,8 @@
           `<strong>十二子目 分布：${escHtml(label)}</strong><br/>` +
             `<span style="display:inline-block;width:78px;height:8px;border-radius:4px;vertical-align:middle;background:linear-gradient(90deg,#f3d9a4,#e6a15c,#c9693a,#8f2d16);"></span>` +
             `<span style="font-size:10.5px;margin-left:4px;">少 → 多</span><br/>` +
-            `円の大きさ・濃さ＝文字数　<span style="color:#b8ad9d">○</span> 門なし／缺巻　※上部の子目ピルで切替`
+            `円の大きさ・濃さ＝文字数　<span style="color:#b8ad9d">○</span> 門なし／缺巻　※上部の子目ピルで切替<br/>` +
+            `<span style="font-size:10.5px;color:var(--text-muted);">※路領域は模式領域・府州座標は治所近似（CHGIS参照の推計値）</span>`
         );
       } else if (mode === 'theme') {
         const theme = this._activeTheme();
@@ -1366,7 +1368,8 @@
               `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${escHtml(theme.color || '#b5452f')};vertical-align:middle;margin-right:4px;"></span>` +
               `${escHtml(theme.description || '')}<br/>` +
               `${scaleRule}　最多：<strong>${escHtml((theme.top || [])[0] || '—')}</strong><br/>` +
-              `全 <strong>${fmtNum(theme.prefecture_count)}</strong>府州・計 <strong>${fmtNum(theme.total)}</strong>${escHtml(theme.unit || '')}　<span style="color:#b8ad9d">○</span> 該当なし／缺巻　※上部の主題ピルで切替`
+              `全 <strong>${fmtNum(theme.prefecture_count)}</strong>府州・計 <strong>${fmtNum(theme.total)}</strong>${escHtml(theme.unit || '')}　<span style="color:#b8ad9d">○</span> 該当なし／缺巻　※上部の主題ピルで切替<br/>` +
+              `<span style="font-size:10.5px;color:var(--text-muted);">※路領域は模式領域・府州座標は治所近似（CHGIS参照の推計値）</span>`
           );
         } else {
           box.innerHTML = wrap('主題図データが読み込まれていません');
@@ -1374,14 +1377,16 @@
       } else if (mode === 'missing') {
         box.innerHTML = wrap(
           `<strong>缺巻・補闕 分布</strong><br/>` +
-            `<span style="color:#b5452f">◌</span> 原本全闕（30府州・31巻）　<span style="color:#2e7357">◆</span> 補闕逸文（69府州・70段）<br/>` +
-            `<span style="color:#9a8f82">●</span> 存巻府州（参考）　※◆は逸文字数に応じて大小`
+            `<span style="color:#b5452f">◌</span> 原本全闕（30府州・31巻：補闕あり23・補闕/和訳なし7〔彭・綿・漢・邛・階・天水・珍〕）<br/>` +
+            `<span style="color:#2e7357">◆</span> 補闕逸文（69府州・70段：現存46＋欠巻23）　<span style="color:#9a8f82">●</span> 存巻府州（参考）<br/>` +
+            `<span style="font-size:10.5px;color:var(--text-muted);">※座標は歴史地理比定（CHGIS参照）による推計値。路領域は模式領域。</span>`
         );
       } else {
         box.innerHTML = wrap(
-          `<span style="color:#b5452f">●</span> 行在所・存巻府州（167） <span style="color:#8f2d16">◌</span> 缺巻（30府州）<br/>` +
-            `<span style="color:#b8862b">◐</span> 残簡（濠州） <span style="color:#2e7357">◆</span> 補闕逸文（69府州）<br/>` +
-            `円の大きさ＝本文収録字数（√比例：最大 建康府 36,391字）`
+          `<span style="color:#b5452f">●</span> 現存府州（166・治所近似推計） <span style="color:#8f2d16">◌</span> 全闕（30・補闕/比定推計）<br/>` +
+            `<span style="color:#b8862b">◐</span> 残簡（濠州・治所近似） <span style="color:#2e7357">◆</span> 補闕逸文（69府州：現存46・欠巻23）<br/>` +
+            `円の大きさ＝本文収録字数（√比例：最大 建康府 36,391字）<br/>` +
+            `<span style="font-size:10.5px;color:var(--text-muted);">※十六路の領域面は府州点の凸包による模式領域（実際の宋代路界ではない）</span>`
         );
       }
     }
@@ -1425,11 +1430,11 @@
 
       if (isAll) {
         titleEl.textContent = '南宋十六路総覧';
-        spanEl.textContent = '全二百巻（現存168巻）';
+        spanEl.textContent = '全200巻（存168＋断簡1・闕31）';
         seatEl.textContent = '行在所 臨安府 · 十六路197府州軍監';
         if (kickerEl) kickerEl.textContent = '行在';
         descEl.textContent =
-          '『輿地紀勝』は南宋の王象之が嘉定年間に撰し宝慶三年（1227）に成った全国地理総志。淮河以南の東南十六路（兩浙・江南・淮南・荆湖・京西・廣南・福建・成都・潼川・利州・夔州）を府州軍監ごとに立て、行在所を巻一に置く。各府州は府州沿革・県沿革・風俗形勝・景物上下・古跡・官吏・人物・仙釋・碑記・詩・四六の十二子目を備え、南宋の疆域・政治・社会・文物を最も詳細に伝える。全二百巻のうち三十二巻が闕し、岑建功『補闕』十巻が逸文を輯う。';
+          '『輿地紀勝』は南宋の王象之が嘉定年間に撰し宝慶三年（1227）に成った全国地理総志。淮河以南の東南十六路（兩浙・江南・淮南・荆湖・京西・廣南・福建・成都・潼川・利州・夔州）を府州軍監ごとに立て、行在所を巻一に置く。各府州は府州沿革・県沿革・風俗形勝・景物上下・古跡・官吏・人物・仙釋・碑記・詩・四六の十二子目を備え、南宋の疆域・政治・社会・文物を最も詳細に伝える。全二百巻のうち目録上三十二巻が闕し（全闕31巻・残簡1巻〔卷50濠州〕、現存168巻＋断簡1巻＝計169巻伝存）、岑建功『補闕』十巻が逸文を輯う。';
       } else if (daoObj) {
         titleEl.textContent = daoObj.name;
         spanEl.textContent = daoObj.vols;
@@ -1457,7 +1462,7 @@
         <div class="stat-card">
           <div class="stat-lbl">缺巻（目録闕）</div>
           <div class="stat-val">${nMissing} 府州</div>
-          <div class="stat-sub">${isAll ? '全闕31巻＋残簡1（卷50）' : nMissing ? '全闕（補闕に逸文）' : '缺巻なし'}</div>
+          <div class="stat-sub">${isAll ? '全闕31巻（補闕あり23・なし7）＋残簡1' : nMissing ? '全闕（補闕有無は一覧参照）' : '缺巻なし'}</div>
         </div>
       </div>`;
 
@@ -1646,13 +1651,17 @@
       if (pref.name === '行在所') html += `<span class="status-badge is-extant">南宋行在所</span>`;
       else if (pref.is_capital) html += `<span class="status-badge is-extant">南宋の都</span>`;
       if (pref.buque_count) html += `<span class="status-badge is-buque">補闕 ${pref.buque_count}件・${fmtNum(pref.buque_chars)}字</span>`;
+      if (pref.coord_source_label) html += `<span class="status-badge is-plain" title="${escHtml(pref.coord_note || '')}">座標: ${escHtml(pref.coord_source_label)}</span>`;
       html += `<span style="font-size:11px;color:var(--text-muted);">${escHtml(pref.dao)} · ${escHtml(pref.vol_label)}${pref.char_count ? ` · 本文 ${fmtNum(pref.char_count)}字` : ''}</span></div>`;
+      if (pref.coord_note) {
+        html += `<div style="font-size:10.5px;color:var(--text-muted);margin:0 0 5px;">※配置根拠：${escHtml(pref.coord_note)}</div>`;
+      }
 
       if (pref.status === 'missing') {
         html += `<div class="info-notice warn"><strong>原本全闕（${escHtml(pref.vol_label)}）。</strong>底本目録は当巻を闕とする。${
           pref.buque_count
             ? `岑建功『輿地紀勝補闕』により逸文 ${pref.buque_count} 件（${fmtNum(pref.buque_chars)}字）を輯録する。`
-            : '『補闕』にも逸文は収録されていない。'
+            : '『補闕』逸文・現代語訳ともに収録なし（欠巻30府州のうち逸文未収録7府州の1つ）。'
         }</div>`;
       } else if (pref.is_partial) {
         html += `<div class="info-notice partial"><strong>残簡（部分伝存）。</strong>${escHtml(pref.partial_note || '目録は闕とするが断簡が伝存する。')}${

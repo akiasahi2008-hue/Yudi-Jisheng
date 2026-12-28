@@ -1,0 +1,51 @@
+MIT License
+
+Copyright (c) 2026 akiasahi2008-hue
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## Generated Data License
+
+Unless otherwise noted below, generated datasets in this repository (`data/*.json`,
+`data/*.csv`, `geojson/*.geojson`, `js/yudi_atlas_data.js`, `js/yudi_atlas_texts.js`,
+`js/yudi_atlas_ja.js`, `js/yudi_geo_layers.js`, `js/yudi_themes_data.js`) are licensed
+under **Creative Commons Attribution 4.0 International (CC-BY-4.0)**, preserving the
+attribution requirements of their upstream sources listed below.
+
+## Data & Source Attributions
+
+- **Source text (`原文/*.txt`, `data/raw_chapters/*.json`, not committed to git)**:
+  『輿地紀勝』（南宋・王象之 撰、全二百巻）および『輿地紀勝補闕』（清・岑建功 輯、十巻）。
+  底本: 清道光二十九年（1849）甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）。
+  入手元: 識典古籍（shidianguji.com, Book ID: `NLG312001054554`,
+  https://www.shidianguji.com/zh/book/NLG312001054554/chapter/1ln71y9uw87ji ）。
+  ※原典テキスト自体はパブリックドメイン。識典古籍の公開テキストは同サービスの利用規約を尊重して取得・構造化しており、Wikisource由来ではありません。
+- **Base geographic outlines & Southern Song 1220 CE hydrography (`js/china_geo_data.js`)**:
+  `taiping-huanyuji-atlas`（CHGIS — Harvard Yenching Institute / Fudan University 参照）より流用。
+- **Prefecture coordinates (`coord`, `coord_source`) & route polygons (`geojson/route_regions.geojson`)**:
+  197府州軍監の座標は、CHGIS および宋代歴史地理比定を参照した現代行政中心の近似推計値（行在所 `[120.14, 30.23]` は臨安府治 `[120.16, 30.25]` との重複回避のため南宋皇城付近へ分離配置）。
+  十六路ポリゴンは所属府州点の凸包バッファによる模式領域であり、実際の宋代路界ではありません。
+- **Terrain relief basemap (`assets/terrain_relief.webp`)**:
+  Natural Earth — Public Domain.
+- **Japanese modern translation (`data/yudi_translations_ja.json`, `js/yudi_atlas_ja.js`)**:
+  AI（DeepSeek V4.1 Flash / MartLLM API）による機械翻訳生成データ。OCR由来の誤字・脱字や固有名詞・注記〔 〕の解釈に限界があるため、研究利用時は必ず漢文原文（「▶原文を見る」）と照合してください。
+- **Application template**:
+  『太平寰宇記』歴史地理情報システム（https://github.com/akiasahi2008-hue/taiping-huanyuji-atlas ）。

@@ -4,14 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>輿地紀勝 · 南宋東南十六路天下輿図（全二百巻・十二子目／缺巻補闕インタラクティブ歴史地図）</title>
-  <meta name="description" content="南宋・王象之撰『輿地紀勝』（全二百巻・現存百六十八巻／全闕三十一巻・残簡一巻）を、十六路197府州軍監・十二子目（府州沿革・県沿革・風俗形勝・景物上下・古跡・官吏・人物・仙釋・碑記・詩・四六）・缺巻三十二巻・岑建功『補闕』逸文七十段の構造で可視化したインタラクティブ歴史地理情報システム（GIS）。" />
+  <meta name="description" content="南宋・王象之撰『輿地紀勝』（全200巻・現存168巻＋断簡1巻／全闕31巻）を、十六路197府州軍監（現存167・欠巻30）・十二子目・補闕69府州（70段）・AI現代日本語訳の構造で可視化したインタラクティブ歴史地理情報システム（GIS）。" />
+  <link rel="canonical" href="https://aki-asahi.com/hobby/史書/輿地紀勝/index.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:site_name" content="輿地紀勝 歴史GIS" />
+  <meta property="og:title" content="輿地紀勝 · 南宋東南十六路天下輿図（全200巻・十二子目／缺巻補闕）" />
+  <meta property="og:description" content="南宋・王象之撰『輿地紀勝』（全200巻・現存168巻＋断簡1巻／全闕31巻）を、十六路197府州軍監（現存167・欠巻30）・補闕69府州・AI現代日本語訳と地図で辿る歴史GIS。" />
+  <meta property="og:url" content="https://aki-asahi.com/hobby/史書/輿地紀勝/index.html" />
+  <meta property="og:image" content="https://aki-asahi.com/hobby/史書/輿地紀勝/assets/terrain_relief.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="輿地紀勝 · 南宋東南十六路天下輿図（全200巻・十二子目／缺巻補闕）" />
+  <meta name="twitter:description" content="南宋・王象之撰『輿地紀勝』（全200巻・現存168巻＋断簡1巻／全闕31巻）を、十六路197府州軍監（現存167・欠巻30）・補闕69府州・AI現代日本語訳と地図で辿る歴史GIS。" />
+  <meta name="twitter:image" content="https://aki-asahi.com/hobby/史書/輿地紀勝/assets/terrain_relief.webp" />
   <meta name="theme-color" content="#f3eee4" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261228d" />
   <style>
     .back-to-portal-btn {
       display: inline-flex;
@@ -1052,6 +1064,14 @@
   </style>
 </head>
 <body>
+  <noscript>
+    <div style="padding:14px 18px;background:#fff3e0;color:#5c370b;font-size:13px;line-height:1.65;border-bottom:1px solid #dfc198;">
+      <strong>『輿地紀勝』南宋東南十六路天下輿図</strong>を表示するには JavaScript を有効にしてください。
+      本システムは南宋・王象之撰『輿地紀勝』（全200巻・現存168巻＋断簡1巻〔卷50濠州〕・全闕31巻／十六路・197府州軍監〔現存167・欠巻30〕・補闕69府州・AI現代日本語訳1,792件）を収録しています。
+      データ・コード・出典・ライセンスは <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng" target="_blank" rel="noopener noreferrer">GitHub（Yudi-Jisheng）</a> をご覧ください。／
+      <a href="../史書.html">← 史書ポータルへ戻る</a>
+    </div>
+  </noscript>
   <div id="atlas-shell">
     <header id="nav-bar">
       <div class="brand-group">
@@ -1241,7 +1261,7 @@
         <div class="dynasty-banner" id="dynasty-banner-bar">
           <div class="dynasty-title-row">
             <h2 id="dynasty-title">南宋東南十六路・総覧</h2>
-            <span id="dynasty-span" class="span-label">全二百巻（現存百六十八巻）</span>
+            <span id="dynasty-span" class="span-label">全200巻（存168＋断簡1・闕31）</span>
           </div>
           <div class="seat-row">
             <span class="seat-tag" id="txt-seat-label">行在</span>
@@ -1259,7 +1279,7 @@
         </div>
 
         <div class="disclaimer-box">
-          ※本図は清道光二十九年（1849）甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）『輿地紀勝』二百巻を底本に、網絡檢索版（識典古籍）の全文を十二子目へ構造化した歴史GISです。目録で闕とする巻十三〜十六・五十一〜五十四・百三十六〜百四十四・百六十八〜百七十三・百九十三〜二百（全闕31巻）は岑建功『輿地紀勝補闕』（10巻）の逸文で部分補完し、巻五十（濠州）は断簡を残簡として収録しています。座標は南宋府州治所の現代近似値（現代行政区画の中心）です。底本の卷末目録は卷第二（臨安府）の一条を脱するが、卷二本文（31,848字、巻頭は欠く）が伝存するため目録を補い、卷2＝臨安府（行在所と同一座標のため表示のみ北西へずらす）として収録した。詳細カードの十二子目・補闕逸文は日本語現代語訳を標準表示し、各訳文の末尾にある「▶原文を見る」リンクから漢文原文を展開できる。
+          <strong>出典・注記・ライセンス：</strong>本図は清道光二十九年（1849）甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）『輿地紀勝』二百巻を底本とし、識典古籍（shidianguji.com, ID: NLG312001054554）公開テキスト（原典はパブリックドメイン；Wikisource由来ではない）を十二子目へ構造化した歴史GISです。目録で闕とする32巻のうち全闕31巻（卷13〜16・51〜54・136〜144・168〜173・193〜200）は岑建功『輿地紀勝補闕』（10巻）で部分補完し、卷50（濠州）は断簡（1,263字）を残簡として収録しています（計169巻伝存＝現存168巻＋断簡1巻）。197府州の座標はCHGISおよび宋代歴史地理比定を参照した現代行政中心の近似推計値で、行在所（[120.14, 30.23]）は臨安府治（[120.16, 30.25]）との重複を避け南宋皇城付近へ分離配置しました。十六路ポリゴンは所属府州点の凸包による模式領域であり、実際の宋代路界ではありません。地形陰影は Natural Earth（Public Domain）。詳細カードの十二子目・補闕逸文（計1,792件）は <strong>AI（DeepSeek V4.1 Flash）生成</strong>の現代日本語訳を標準表示しており、各訳文末尾「▶原文を見る」から漢文原文を確認できます。ライセンス：ソフトウェア MIT License ／ 生成データ CC-BY-4.0（詳細は GitHub の <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>）。
         </div>
       </aside>
     </main>
@@ -1282,7 +1302,7 @@
         <button id="act-close-modal" class="icon-close" type="button">✕</button>
       </div>
       <div style="font-size:13px;line-height:1.65;color:var(--text-main);">
-        <p style="margin-top:0;">南宋・王象之撰『輿地紀勝』全200巻（現存168巻）を十六路197府州軍監（行在所＋存巻165＋残簡1＋全闕30）に構造化し、各府州を十二子目（府州沿革・県沿革・風俗形勝・景物上・景物下・古跡・官吏・人物・仙釋・碑記・詩・四六）および補闕逸文へ分割したデータセットです。本文は識典古籍（shidianguji.com）公開の清道光二十九年甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）によります。底本の卷末目録は卷第二（臨安府）の一条を脱していますが、卷二本文（31,848字、巻頭欠落）が伝存するため目録を補い、卷2＝臨安府として収録しました（卷1行在所と併せて参照）。十二子目・補闕逸文の現代語訳（日本語）を収録し、詳細カードでは訳文を標準表示して、各訳文末の「▶原文を見る」リンクから漢文原文を展開できます。</p>
+        <p style="margin-top:0;">南宋・王象之撰『輿地紀勝』全200巻（現存168巻＋断簡1巻〔卷50濠州〕／全闕31巻）を十六路197府州軍監（行在所＋存巻165＋残簡1＋全闕30）に構造化し、各府州を十二子目（府州沿革・県沿革・風俗形勝・景物上・景物下・古跡・官吏・人物・仙釋・碑記・詩・四六）および補闕逸文へ分割したデータセットです。本文の入手元は識典古籍（shidianguji.com, ID: NLG312001054554）公開の清道光二十九年甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）です（Wikisource由来ではありません）。底本の卷末目録は卷第二（臨安府）の一条を脱していますが、卷二本文（31,848字、巻頭欠落）が伝存するため目録を補い、卷2＝臨安府として収録しました（卷1行在所は南宋皇城付近 [120.14, 30.23] に分離配置）。十二子目・補闕逸文の現代語訳（日本語・計1,792件）は AI（DeepSeek V4.1 Flash）による機械翻訳生成データです。</p>
 
         <div style="margin:12px 0 16px;padding:12px 16px;background:rgba(43,38,34,0.05);border:1px solid rgba(181,69,47,0.22);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div>
@@ -1304,59 +1324,64 @@
           <div class="stat-card">
             <div class="stat-lbl">① 府州軍監・十二子目構造化</div>
             <div class="stat-val">16路 / 197府州</div>
-            <div class="stat-sub">存巻167（残簡1）・全闕30 ／ 本文 1,759,366字＋補闕46,533字の現代語訳</div>
+            <div class="stat-sub">存巻167（残簡1）・全闕30 ／ 本文 1,759,356字＋割当補闕37,147字のAI現代語訳（1,792件）</div>
           </div>
           <div class="stat-card">
             <div class="stat-lbl">② 缺巻・補闕逸文</div>
-            <div class="stat-val">缺巻32巻 / 補闕70段</div>
-            <div class="stat-sub">全闕31巻（5区間）＋巻50濠州断簡 ／ 補闕10巻・46,533字・69府州</div>
+            <div class="stat-val">全闕31巻＋断簡1 / 補闕70段</div>
+            <div class="stat-sub">目録上32巻（5区間） ／ 補闕69府州（現存46・欠巻23）・逸文なし欠巻7</div>
           </div>
         </div>
 
         <div class="info-notice warn" style="margin-top:10px;">
-          <strong>缺巻（32巻）の内訳：</strong>目録は卷十三〜十六（溫州・婺州・處州・衢州）／卷五十〜五十四（濠州・光州・無為軍・安豐軍・潭州）／卷百三十六〜百四十四（成都府上下・崇慶府・眉州・彭州・綿州・漢州・邛州・黎州）／卷百六十八〜百七十三（夔州・開州・施州・達州・珍州・忠州）／卷百九十三〜二百（沔州・階州・成州・西和州・鳳州・文州・龍州・天水軍）を闕とする。このうち卷五十（濠州）は断簡（府州沿革・風俗形勝・景物上の一部、1,263字）が伝存するため残簡として収録し、<strong>全闕は31巻・30府州</strong>。卷十三〜十六の完全原文は現存せず、岑建功『輿地紀勝補闕』（卷一〜卷十、70段・46,533字。うち69府州に割当、卷十は京東西路東平府など十六路外の北方諸州）の逸文で部分補完した。
+          <strong>缺巻（目録上32巻）の内訳：</strong>目録は卷十三〜十六（溫州・婺州・處州・衢州）／卷五十〜五十四（濠州・光州・無為軍・安豐軍・潭州）／卷百三十六〜百四十四（成都府上下・崇慶府・眉州・彭州・綿州・漢州・邛州・黎州）／卷百六十八〜百七十三（夔州・開州・施州・達州・珍州・忠州）／卷百九十三〜二百（沔州・階州・成州・西和州・鳳州・文州・龍州・天水軍）を闕とする。このうち卷五十（濠州）は断簡（1,263字）が伝存するため残簡として収録し、<strong>実データ上は現存168巻＋断簡1巻（計169巻伝存）・全闕31巻（30府州）</strong>。補闕逸文は全10巻・70段・46,533字で、うち69府州（現存46＋欠巻23＝37,147字）に割当（卷十の1段9,386字は十六路外の北方諸州）。<strong>欠巻30府州のうち7府州（彭州・綿州・漢州・邛州・階州・天水軍・珍州）は補闕逸文・現代語訳ともになし。</strong>
         </div>
 
-        <h3 style="font-size:13.5px;color:var(--vermilion);margin:12px 0 6px;">生成済みファイル（ローカル &amp; 公開サイト共通）</h3>
+        <h3 style="font-size:13.5px;color:var(--vermilion);margin:12px 0 6px;">生成済みファイル・解析スクリプト</h3>
         <ul style="margin:0;padding-left:18px;font-size:12.5px;">
-          <li><strong>構造化CSV / JSON (<code>data/</code>)</strong>:
-            <a href="data/yudi_prefectures.csv" download>yudi_prefectures.csv</a>（197府州） /
+          <li><strong>公開CSV / JSON (<code>data/</code>)</strong>:
+            <a href="data/yudi_prefectures.csv" download>yudi_prefectures.csv</a>（197府州・座標根拠付き） /
             <a href="data/yudi_buque.csv" download>yudi_buque.csv</a>（補闕逸文70段） /
-            <a href="data/yudi_prefectures.json" download>yudi_prefectures.json</a> /
             <a href="data/yudi_buque.json" download>yudi_buque.json</a> /
             <a href="data/yudi_daos.json" download>yudi_daos.json</a> /
             <a href="data/yudi_missing.json" download>yudi_missing.json</a> /
             <a href="data/yudi_geo_layers.json" download>yudi_geo_layers.json</a>（山川・運河・官道・海路・人物ルート） /
-            <a href="data/yudi_themes.json" download>yudi_themes.json</a>（主題別集計） /
-            <a href="data/yudi_translations_ja.json" download>yudi_translations_ja.json</a>（現代語訳）
+            <a href="data/yudi_themes.json" download>yudi_themes.json</a>（主題別集計）
+          </li>
+          <li><strong>マスタJSON（GitHub配布・大容量のためFTP公開対象外）</strong>:
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/data/yudi_prefectures.json" target="_blank" rel="noopener noreferrer">yudi_prefectures.json</a> /
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/data/yudi_translations_ja.json" target="_blank" rel="noopener noreferrer">yudi_translations_ja.json</a>（AI現代語訳）
           </li>
           <li><strong>標準 RFC 7946 GeoJSON (<code>geojson/</code>)</strong>:
-            <a href="geojson/route_regions.geojson" download>route_regions.geojson</a>（十六路ポリゴン） /
-            <a href="geojson/prefectures.geojson" download>prefectures.geojson</a>（197府州） /
+            <a href="geojson/route_regions.geojson" download>route_regions.geojson</a>（十六路模式領域ポリゴン） /
+            <a href="geojson/prefectures.geojson" download>prefectures.geojson</a>（197府州・座標根拠付き） /
             <a href="geojson/missing_prefectures.geojson" download>missing_prefectures.geojson</a>（全闕30府州） /
             <a href="geojson/buque_sites.geojson" download>buque_sites.geojson</a>（補闕逸文69府州）
           </li>
-          <li><strong>解析スクリプト (<code>scripts/</code>)</strong>:
-            <a href="scripts/01_fetch_texts.py" download>01_fetch_texts.py</a>（識典古籍 全262章の取得） /
-            <a href="scripts/02_build_dataset.py" download>02_build_dataset.py</a>（十二子目分割・補闕割当・欠巻処理） /
-            <a href="scripts/03_translate_to_japanese.py" download>03_translate_to_japanese.py</a>（現代語訳生成・キャッシュ付き） /
-            <a href="scripts/04_build_map_layers.py" download>04_build_map_layers.py</a>（山川・ルート・主題図データ生成） /
-            <a href="scripts/yudi_config.py" download>yudi_config.py</a>（十六路・卷次・座標・欠巻設定）
+          <li><strong>解析・検証スクリプト（GitHub配布）</strong>:
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/scripts/01_fetch_texts.py" target="_blank" rel="noopener noreferrer">01_fetch_texts.py</a> /
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/scripts/02_build_dataset.py" target="_blank" rel="noopener noreferrer">02_build_dataset.py</a> /
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/scripts/03_translate_to_japanese.py" target="_blank" rel="noopener noreferrer">03_translate_to_japanese.py</a> /
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/scripts/04_build_map_layers.py" target="_blank" rel="noopener noreferrer">04_build_map_layers.py</a> /
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/scripts/yudi_config.py" target="_blank" rel="noopener noreferrer">yudi_config.py</a> /
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/scripts/verify_atlas_integrity.py" target="_blank" rel="noopener noreferrer">verify_atlas_integrity.py</a>
           </li>
-          <li><strong>GitHub リポジトリ</strong>:
-            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng" target="_blank" rel="noopener noreferrer">https://github.com/akiasahi2008-hue/Yudi-Jisheng</a>
+          <li><strong>ライセンス・GitHub</strong>:
+            ソフトウェア MIT License ／ 生成データ CC-BY-4.0 —
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a> /
+            <a href="https://github.com/akiasahi2008-hue/Yudi-Jisheng" target="_blank" rel="noopener noreferrer">Yudi-Jisheng リポジトリ</a>
           </li>
         </ul>
-        <p style="font-size:11px;color:var(--text-muted);margin-bottom:0;">底本：識典古籍 https://www.shidianguji.com/zh/book/NLG312001054554/chapter/1ln71y9uw87ji ／ テンプレート設計：『太平寰宇記』歴史GIS</p>
+        <p style="font-size:11px;color:var(--text-muted);margin-bottom:0;"><strong>出典：</strong>原典テキスト＝識典古籍 https://www.shidianguji.com/zh/book/NLG312001054554/chapter/1ln71y9uw87ji（底本：清道光29年岑氏懼盈齋刊本） ／ 座標・基礎地理参照＝CHGIS（Harvard Yenching Institute / 復旦大学）および宋代歴史地理比定 ／ 地形陰影＝Natural Earth ／ 現代語訳＝AI（DeepSeek V4.1 Flash）生成 ／ テンプレート＝『太平寰宇記』歴史GIS</p>
       </div>
     </div>
   </div>
 
-  <script src="js/china_geo_data.js?v=20261228c"></script>
-  <script src="js/yudi_atlas_data.js?v=20261228c"></script>
-  <script src="js/yudi_geo_layers.js?v=20261228c"></script>
-  <script src="js/yudi_themes_data.js?v=20261228c"></script>
-  <script src="js/search_norm.js?v=20261228c"></script>
-  <script src="js/app.js?v=20261228c"></script>
+  <script src="js/china_geo_data.js?v=20261228d"></script>
+  <script src="js/yudi_atlas_data.js?v=20261228d"></script>
+  <script src="js/yudi_geo_layers.js?v=20261228d"></script>
+  <script src="js/yudi_themes_data.js?v=20261228d"></script>
+  <script src="js/search_norm.js?v=20261228d"></script>
+  <script src="js/app.js?v=20261228d"></script>
 </body>
 </html>

@@ -19,11 +19,12 @@
 |---|---|
 | 行政路 | 十六路 |
 | 府州軍監エントリ | **197**（行在所1・府29・州129・軍37・監1） |
-| うち本文伝存（存扱い） | **167**（行在所1＋存巻165＋残簡1〔濠州〕） → 169巻分（完全168巻＋残簡1巻） |
-| うち全闕（目録闕） | **30府州**（31巻） |
+| うち本文伝存（存扱い） | **167**（行在所1＋存巻165＋残簡1〔濠州〕） → **現存168巻＋断簡1巻**（計169巻伝存；目録上は欠32巻） |
+| うち全闕（目録闕） | **30府州**（31巻：補闕あり23・補闕/和訳なし7〔彭州・綿州・漢州・邛州・階州・天水軍・珍州〕） |
 | 本文（十二子目・行在所） | **1,759,356字** |
-| 補闕逸文 | **10巻・70段・46,533字**（69府州に37,147字を割当、残る1段9,386字は補闕巻十＝十六路外の北方諸州） |
-| 現代語訳（日本語） | **1,792件**（十二子目 1,723件＋割当済み補闕逸文 69件）／原文換算 **1,796,503字**（十二子目1,759,356字＋補闕37,147字、空白正規化後）／訳文 **2,849,892字**（2,022チャンク・全件完了） |
+| 補闕逸文 | **10巻・70段・46,533字**（69府州〔現存46＋欠巻23〕に37,147字を割当、残る1段9,386字は補闕巻十＝十六路外の北方諸州） |
+| 現代語訳（日本語・AI生成） | **1,792件**（十二子目 1,723件＋割当済み補闕逸文 69件；原文同一は断片2件のみ〔茶陵軍・碑記、欽州・四六〕）／原文換算 **1,796,503字**（空白正規化後）／訳文 **2,849,892字**（2,022チャンク・全件完了） |
+| 県名・治所（seat） | 治所（`seat`）：**197/197府州**付与済み ／ 県名（`counties`）：**565件**（現存167府州中164府州に収録、正当な0件は行在所・黃州・襄陽府の3件のみ） |
 | 地理・ルートレイヤー | 歴史的水系補完 **2**（桂江・靈渠）・山川名 **21**・山脈 **21**（五嶺・武夷山・天台山・廬山など）・大運河 **1**・官道 **7**・海路 **1**（瓊州海峡）・人物足跡 **4**（蘇軾・柳宗元・韓愈・黄庭堅） |
 | 主題図（比例シンボル） | **9テーマ**（文脈抽出型5：鉱物・金石／茶／塩／薬・香／奇鳥・珍獣、字数型4：景物・古跡／文学／人物・官吏／仙釋・寺観） |
 | 校勘記 | 52巻（原本テキストは取得済み・本データセットの府州本文には未統合） |
@@ -39,7 +40,7 @@
    - 目録が闕とする32巻（五区間）を、全闕31巻と残簡1巻（巻五十 濠州、1,263字）に分けて表示。
    - 岑建功『輿地紀勝補闕』十巻・七十段の逸文を、対応する府州（六十九府州）へ割当て。缺巻モードでは缺巻ハロー・補闕逸文マーカー（◆）・補闕未収録の府州を色分け表示。
 3. **南宋・都（行在所・臨安府）の扱い**
-   - 巻一行在所（24,855字）と、目録脱条を補完した巻二臨安府（31,848字）を別エントリとして収録（同一座標のため行在所の表示アンカーのみ北西へオフセット）。
+   - 巻一行在所（24,855字）と、目録脱条を補完した巻二臨安府（31,848字）を別エントリとして収録。座標は重複を避け、行在所を南宋皇城（鳳凰山南麓）付近 `[120.14, 30.23]`（`capital_seat_offset`）、臨安府を `[120.16, 30.25]` として分離配置し、低ズーム時の表示アンカーにもオフセットを適用。
 4. **全文検索・正規化**
    - 府州名・別名・県名・子目名・原文全文・補闕逸文を横断検索。旧字体・異体字・俗字の正規化（`search_norm.js`）に対応（例：「國」→「国」）。
 5. **現代語訳（日本語）＋原文トグル**
@@ -90,7 +91,8 @@
 
 - 目録上の缺巻は **32巻・31府州**（うち濠州は残簡として伝存）、実際の全闕は **31巻・30府州**、残簡は **巻五十（濠州）1巻・1,263字**。
 - 全闕30府州のうち **23府州** に補闕逸文（20,514字）を収録。逸文のない全闕は **7府州**（彭州・綿州・漢州・邛州・階州・天水軍・珍州）。
-- 補闕は全70段・46,533字。69府州に割当（37,147字）、補闕巻十の1段（9,386字、京東西路東平府など十六路外の北方諸州）は十六路の地図には未割当。
+- 補闕は全70段・46,533字。69府州（現存46＋欠巻23）に割当（37,147字）、補闕巻十の1段（9,386字、京東西路東平府など十六路外の北方諸州）は十六路の地図には未割当。
+- 巻数表記の統一: 全200巻＝**現存168巻＋断簡1巻（卷50濠州）＋全闕31巻**（目録上は32巻を闕とする）。
 
 ### 巻十三〜十六の補完資料について（Web調査結果）
 
@@ -189,17 +191,19 @@
 ├── 原文/                        # 取得済み原文テキスト（262章・git管理外）
 ├── scripts/
 │   ├── 01_fetch_texts.py        # 識典古籍からの全文取得（原文/ ・ data/raw_chapters/）
-│   ├── yudi_config.py           # 路・巻範囲・缺巻・補闕・目録修正・別名・座標定義
-│   ├── 02_build_dataset.py      # 本文クリーニング・十二子目分割・缺巻/補闕処理・JS/GeoJSON出力（和訳バンドル含む）
+│   ├── yudi_config.py           # 路・巻範囲・缺巻・補闕・目録修正・別名・座標・治所/県/配置根拠定義
+│   ├── 02_build_dataset.py      # 本文クリーニング・十二子目分割・治所/県抽出・配置根拠付与・JS/GeoJSON出力
 │   ├── 03_translate_to_japanese.py # 現代語訳生成（MartLLM/DeepSeek API・キャッシュ・再開可能）
 │   ├── 04_build_map_layers.py   # 山川・ルート・主題図データ生成（キュレーション＋原文抽出）
-│   └── ftp_upload_yudi.py       # FTPデプロイ用スクリプト
+│   ├── verify_atlas_integrity.py # 整合性検証スクリプト（件数・巻数・治所・県・和訳・参照整合・FTP範囲）
+│   └── ftp_upload_yudi.py       # FTPデプロイ用スクリプト（ホワイトリスト方式・--dry-run対応）
 ├── docs/
 │   ├── theme_extraction_regression_2026-12-28.md          # 主題図抽出ルール監査・回帰レポート（第1次）
 │   ├── theme_extraction_regression_2026-12-28.json        # 同上（追加/除外ヒット全件・代表府州・正当例逆確認）
 │   ├── theme_extraction_regression_2026-12-28_round2.md   # 第2次監査・回帰レポート
 │   └── theme_extraction_regression_2026-12-28_round2.json # 同上（第2次差分・除外全件・固定34件逆確認）
 ├── notebooks/                   # （作業用・現在空）
+├── LICENSE                      # MIT License（コード）＋ CC-BY-4.0（生成データ）＋出典表記
 └── README.md
 ```
 
@@ -233,8 +237,13 @@ python scripts/03_translate_to_japanese.py --workers 48
 # 4. 山川・ルート・主題図データ（JSON/JSバンドル）を生成
 python scripts/04_build_map_layers.py
 
-# 5. FTPデプロイ（環境変数 FTP_HOST / FTP_USER / FTP_PASS / FTP_PORT）
-python scripts/ftp_upload_yudi.py
+# 5. 整合性検証（全件PASS確認）
+python -X utf8 scripts/verify_atlas_integrity.py
+
+# 6. FTPデプロイ（ホワイトリスト方式。--dry-run で対象ファイル確認可）
+python -X utf8 scripts/ftp_upload_yudi.py --dry-run
+# 環境変数 FTP_HOST / FTP_USER / FTP_PASS / FTP_PORT を設定して実行
+python -X utf8 scripts/ftp_upload_yudi.py
 ```
 
 1. **テキスト取得（`01_fetch_texts.py`）**
@@ -262,8 +271,10 @@ python scripts/ftp_upload_yudi.py
    - 抽出前処理は `_plain`（〔〕・丨等の正規化）、`_ctx`（前後文脈）、`_cpost`（注記読み飛ばし後の直後文脈）を共通利用。鉱物は `TOPO_*` で山・溪・寺などの地名接尾辞を判定し、`MIN_ARTIFACT_TARGET`・`MIN_BAD_PRE`・`MIN_BAD_POST`・`MIN_PAIR_OBJ`・`MIN_WUXING_POST`・`MIN_CONTAINER_PRE` に加え第2次の `MIN_DEVOTION_POST`・`MIN_RITUAL_POST`・`MIN_NONHUMAN_POST`・`MIN_LEGEND_POST`・`MIN_WEIR_POST`・`MIN_MAJIA_POST`・`MIN_SPLIT_XING` などで仏像・器物・容器内宝物・詩文比喩・五行・寄進宝飾・祈雨儀礼・伝説・堰名・固有名詞を除外。茶は単一「茶」の前後判定と `TEA_PLACE_BAD`（泉・監を含む）・`TEA_CODEX_WATER_POST`・`TEA_PLACE_PRE`、塩は塩田・塩井・塩課等の前後判定・`SALT_PLACE_BAD`（神を含む）と「鹽城監」保持・`SALT_GENERIC_POST`・`SALT_TITLE_PRE`、薬は `MED_BAD_POST`・`MED_BAD_PRE`・`MED_POEM_PRE` と単一「藥」拒否、動植物は `FAUNA_BAD_POST`・単一語の前後判定・`FAUNA_PAINT_CTX`・`FAUNA_POEM_CTX`・`FAUNA_JIAYU_CITE_PRE`・`FAUNA_JIAYU_MAOSHI` を用いる。
    - 監査手順は「①テーマ別の上位偏り確認 →②全受理ヒットの根拠スニペット確認 →③偽陽性の文脈類型を除外し、正当例・単一文字語の受理側を確認 →④固定代表府州と固定正当例キーワードで偽陰性を逆確認 →⑤修正前後スナップショットを突き合わせ、件数・府州数・追加/除外全件をJSON/Markdown出力」。2026-12-28 の第1次は5テーマ計772件→654件（追加43件・除外161件）、第2次は654件→581件（追加0件・除外73件）で、固定正当例34件は第2次も全件 `found: true`。結果を第1次 `docs/theme_extraction_regression_2026-12-28.md` / `.json`、第2次 `docs/theme_extraction_regression_2026-12-28_round2.md` / `.json` に保存した。
    - `data/yudi_themes.json` と `js/yudi_themes_data.js` を出力（各府州に値・内訳・根拠スニペット最大4件または代表項目を保持）。
-6. **デプロイ（`ftp_upload_yudi.py`）**
-   - 環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS` / `FTP_PORT` を用いて `/public_html/hobby/史書/輿地紀勝` へ `index.html`・`css/`・`js/`・`assets/`・`geojson/`・`data/`・`scripts/` をアップロード（`data/raw_chapters`・`原文`・`__pycache__` は対象外）。
+6. **整合性検証（`verify_atlas_integrity.py`）**
+   - JSON / CSV / GeoJSON / JS バンドルの件数一致、全200巻（168＋断簡1＋全闕31）、16路別内訳、補闕69府州（現存46＋欠巻23・欠巻逸文なし7）、治所（197/197・`郭下`0件）、県リスト（汚染0・重複0・正当0件3府州）、座標根拠と重複座標0、路ポリゴン模式領域注記、和訳カバー率（1,723＋69、原文同一断片2件例外）、主題図9テーマ（5ヒット型＝581件）、`LICENSE`・`index.html`（OGP/`<noscript>`/出典/ライセンス/キャッシュバスター）・`README.md`・`js/app.js` 構文・FTPホワイトリストを自動検査する。
+7. **デプロイ（`ftp_upload_yudi.py`）**
+   - **ホワイトリスト方式**で公開用ファイル（`index.html`・`css/style.css`・`js/`・`assets/`・`geojson/`・公開用 `data/` 7ファイル）のみを `/public_html/hobby/史書/輿地紀勝` へアップロードする。`scripts/`・`notebooks/`・`data/translation_cache_ja.json`・`data/yudi_translations_ja.json`・`data/yudi_prefectures.json`・`data/yudi_frontmatter.json`・`data/catalog.json`・`data/raw_chapters/` は公開対象外（GitHubで配布）。`--dry-run` で送信対象を確認でき、`--cleanup-legacy` で旧公開ファイルの削除を試行できる。
 
 ---
 
@@ -278,7 +289,8 @@ python scripts/ftp_upload_yudi.py
 | `jun_name` | 軍監の上級区分名 |
 | `dao_id` / `dao` | 路ID・路名 |
 | `vols` / `vol_label` | 巻番号（配列）・表示用ラベル（例：卷2） |
-| `seat` / `coord` | 治所・座標 `[lon, lat]` |
+| `seat` / `coord` | 治所（197/197府州）・座標 `[lon, lat]`（重複0；行在所 `[120.14, 30.23]` と臨安府 `[120.16, 30.25]` は分離配置） |
+| `coord_source` / `coord_source_label` / `coord_note` | 座標配置根拠コード（`modern_seat_approx` / `capital_seat_offset` / `partial_seat_approx` / `missing_reconstructed_approx`）・表示ラベル・詳細注記 |
 | `aliases` | 別称・旧名（例：杭州・行在所・臨安） |
 | `status` | `extant`（本文伝存）／`missing`（全闕） |
 | `is_capital` / `is_partial` | 南宋の都（行在所・臨安府）／残簡（濠州） |
@@ -286,7 +298,7 @@ python scripts/ftp_upload_yudi.py
 | `header` | 見出し前の巻頭記事 |
 | `buque` / `buque_chars` | 割当てられた補闕逸文（`juan`, `title`, `text`）・文字数 |
 | `char_count` | 本文合計文字数 |
-| `counties` | 県情報（任意） |
+| `counties` | 所属県名一覧（`縣沿革` 見出し＋欠落府州の `府州沿革` 末尾から抽出、計565件。汚染トークン除去済み） |
 | `route_index` / `sort_key` | 路内順・巻次ソートキー |
 
 ### その他
@@ -313,22 +325,29 @@ python scripts/ftp_upload_yudi.py
 
 ## 📊 データ出典・注記
 
-- **底本テキスト**：『輿地紀勝』二百巻（南宋・王象之撰）、清道光二十九年（1849）甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）、識典古籍所収本（https://www.shidianguji.com/zh/book/NLG312001054554/chapter/1ln71y9uw87ji）。
+- **底本テキスト**：『輿地紀勝』二百巻（南宋・王象之撰）、清道光二十九年（1849）甘泉岑氏懼盈齋刊本（文選樓影宋鈔本）、**識典古籍**所収本（https://www.shidianguji.com/zh/book/NLG312001054554/chapter/1ln71y9uw87ji ）。※Wikisource由来ではなく識典古籍から取得。
 - **補闕**：清・岑建功輯『輿地紀勝補闕』十巻（同底本所収）。
+- **基礎地理・座標出典**：`js/china_geo_data.js` は `taiping-huanyuji-atlas`（**CHGIS** / Harvard Yenching Institute・復旦大学 参照）より流用。197府州座標は **CHGIS** および宋代歴史地理比定を参照した現代行政中心の近似推計値（`coord_source` / `coord_note` で根拠区分を保持）。十六路ポリゴン（`route_regions.geojson`）は所属府州点の凸包バッファによる模式領域であり、実際の宋代路界ではない。地形陰影（`assets/terrain_relief.webp`）は **Natural Earth**（Public Domain）。
 - **構築テンプレート**：『太平寰宇記』歴史地理情報システム（https://github.com/akiasahi2008-hue/taiping-huanyuji-atlas）の CSS・HTML 骨格・基礎地理データ・検索正規化を踏襲。
 - **注記**：
   - 本文は OCR 由来のため異体字・誤字を含みます。校勘記（劉文淇・劉毓崧撰、52巻）は府州本文へは未統合です。
   - 巻二（臨安府）・巻五十九（寶慶府）は巻頭欠落、巻五十（濠州）は断簡です。
   - 補闕逸文は清人が群書の引文から輯録したもので、按語・出典注記を含みます。
-  - 現代語訳は AI（DeepSeek V4.1 Flash／MartLLM）による機械翻訳をチャンク単位で生成・検証したものです。OCR由来の誤字・脱字、固有名詞の表記、〔 〕内の注記などに限界があるため、研究利用の際は必ず「▶原文を見る」から漢文原文を確認してください。
-  - 座標は南宋府州治所の現代近似値（現代行政区画の中心）です。
-  - 主題図の件数・内訳は、原文に対するキーワード＋文脈手がかり語の簡易抽出（hits型）または十二子目の収録字数集計（chars型）による計量的指標です。2026-12-28 に第1次・第2次の文脈除外規則を強化し、5テーマ計は772件→654件→581件となりました。監査・回帰確認の結果は第1次 `docs/theme_extraction_regression_2026-12-28.md` / `.json`、第2次 `docs/theme_extraction_regression_2026-12-28_round2.md` / `.json` に記録しています。それでも抽出規則は偽陽性・取りこぼしの双方を孕むため、個別の史実認定には根拠スニペット・原文タブ・校勘記等による確認が必要です。字数型の「代表景物名」等も原文見出しからの機械抽出で、欠落・表記揺れを含みます。
+  - 現代語訳は **AI（DeepSeek V4.1 Flash／MartLLM）** による機械翻訳をチャンク単位で生成・検証したものです。原文同一の断片2件（茶陵軍・碑記「、詩」、欽州・四六「。」）を除き全1,792件を翻訳済みです。OCR由来の誤字・脱字、固有名詞の表記、〔 〕内の注記などに限界があるため、研究利用の際は必ず「▶原文を見る」から漢文原文を確認してください。
+  - 主題図の件数・内訳は、原文に対するキーワード＋文脈手がかり語の簡易抽出（hits型）または十二子目の収録字数集計（chars型）による計量的指標です。2026-12-28 に第1次・第2次の文脈除外規則を強化し、5テーマ計は772件→654件→581件となりました（県名クリーンアップ後も薬草名「零陵香」を保持し581件を維持）。監査・回帰確認の結果は第1次 `docs/theme_extraction_regression_2026-12-28.md` / `.json`、第2次 `docs/theme_extraction_regression_2026-12-28_round2.md` / `.json` に記録しています。それでも抽出規則は偽陽性・取りこぼしの双方を孕むため、個別の史実認定には根拠スニペット・原文タブ・校勘記等による確認が必要です。字数型の「代表景物名」等も原文見出しからの機械抽出で、欠落・表記揺れを含みます。
 
 ---
 
 ## 📜 ライセンス・クレジット
 
-- **底本**：『輿地紀勝』（南宋・王象之 撰、甘泉岑氏懼盈齋刊本）／『輿地紀勝補闕』（清・岑建功 輯）
-- **テキスト公開**：識典古籍（shidianguji.com）
+詳細はリポジトリ直下の [LICENSE](LICENSE) を参照してください。
+
+- **ソフトウェア（コード）**：**MIT License**（Copyright (c) 2026 akiasahi2008-hue）
+- **生成データ（`data/`・`geojson/`・`js/yudi_*.js`）**：**Creative Commons Attribution 4.0 International (CC-BY-4.0)**
+- **原典底本**：『輿地紀勝』（南宋・王象之 撰、甘泉岑氏懼盈齋刊本）／『輿地紀勝補闕』（清・岑建功 輯）— パブリックドメイン
+- **原文テキスト公開元**：識典古籍（shidianguji.com, Book ID: `NLG312001054554`）
+- **基礎地理・座標参照**：CHGIS（Harvard Yenching Institute / 復旦大学）
+- **地形陰影**：Natural Earth（Public Domain）
+- **現代日本語訳**：AI（DeepSeek V4.1 Flash / MartLLM API）による生成データ
 - **テンプレート**：『太平寰宇記』歴史地理情報システム（akiasahi2008-hue）
 - **開発**：akiasahi2008-hue

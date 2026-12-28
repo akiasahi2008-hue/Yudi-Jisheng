@@ -657,7 +657,8 @@ def check_medicine(p: dict, t: str, m: re.Match) -> bool:
         return True
     if term not in allowed_place and re.match(r"^[^。；，、\n]{0,2}(?:同|氣|香銷)", post):
         return True
-    if len(term) >= 2 and _has_county(p, term):
+    # 県名由来の薬草名（例: 永州「零陵香」）は県名プレフィックス一致で誤除外しない
+    if len(term) >= 2 and not term.endswith(("香", "草", "藥", "根", "花")) and _has_county(p, term):
         return True
     if len(term) >= 2 and _looks_like_admin_place(t, m, term):
         return True
