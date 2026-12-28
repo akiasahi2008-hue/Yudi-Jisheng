@@ -115,8 +115,14 @@
       this.camera = { x: 0, y: 0, k: 1.0 };
       this.fontScale = 1.0;
       this.activeDaoId = 'ALL';
-      this.displayMode = 'polity'; // 'polity' | 'sections' | 'missing'
+      this.displayMode = 'polity'; // 'polity' | 'sections' | 'theme' | 'missing'
       this.activeSectionKey = 'ALL';
+      this.activeThemeId = null;
+      this.geoLayers = window.YUDI_GEO_LAYERS || null;
+      this.themes = (window.YUDI_THEMES && window.YUDI_THEMES.themes) || [];
+      this.themeById = new Map();
+      this.routeByKey = new Map();
+      this._activeRouteKey = null;
       this.selectedPref = null;
       this._activeCardTab = null;
       this._requestedTab = null;
@@ -139,10 +145,14 @@
 
       this._indexData();
       this._cacheDom();
+      this._indexGeoData();
       this._initBaseMap();
+      this._initGeoOverlays();
       this._initDaoDock();
       this._initSectionBar();
+      this._initThemeBar();
       this._bindEvents();
+      this._syncStaticLayers();
       this.renderAll();
       this.updateSidePane();
 
@@ -213,7 +223,7 @@
       }
       this._loadingTextsScript = true;
       const s = document.createElement('script');
-      s.src = 'js/yudi_atlas_texts.js?v=20261228b';
+      s.src = 'js/yudi_atlas_texts.js?v=20261228c';
       s.async = true;
       s.onload = () => {
         this._loadingTextsScript = false;
@@ -234,7 +244,7 @@
       }
       this._loadingJaScript = true;
       const s = document.createElement('script');
-      s.src = 'js/yudi_atlas_ja.js?v=20261228b';
+      s.src = 'js/yudi_atlas_ja.js?v=20261228c';
       s.async = true;
       s.onload = () => {
         this._loadingJaScript = false;
@@ -304,12 +314,17 @@
       this.grpProvinces = document.getElementById('grp-provinces');
       this.grpProvNames = document.getElementById('grp-prov-names');
       this.grpRivers = document.getElementById('grp-rivers');
+      this.grpRanges = document.getElementById('grp-ranges');
+      this.grpRoutes = document.getElementById('grp-routes');
+      this.grpPersonRoutes = document.getElementById('grp-person-routes');
+      this.grpGeoLabels = document.getElementById('grp-geo-labels');
       this.grpDaos = document.getElementById('grp-daos');
       this.grpPrefectures = document.getElementById('grp-prefectures');
       this.grpMissing = document.getElementById('grp-missing');
       this.grpBuque = document.getElementById('grp-buque');
       this.grpSettlements = document.getElementById('grp-settlements');
       this.grpActiveRays = document.getElementById('grp-active-rays');
+      this.themeBar = document.getElementById('theme-bar');
 
       this.hoverTip = document.getElementById('hover-tip');
       this.genCard = document.getElementById('genealogy-card');
@@ -325,6 +340,11 @@
       this.chkMissing = document.getElementById('chk-missing');
       this.chkBuque = document.getElementById('chk-buque');
       this.chkTerrain = document.getElementById('chk-terrain');
+      this.chkHydro = document.getElementById('chk-hydro');
+      this.chkRanges = document.getElementById('chk-ranges');
+      this.chkRoutes = document.getElementById('chk-routes');
+      this.chkPersonRoutes = document.getElementById('chk-person-routes');
+      this.chkGeoLabels = document.getElementById('chk-geo-labels');
       this.chkProvinces = document.getElementById('chk-provinces');
       this.chkProvNames = document.getElementById('chk-prov-names');
     }
@@ -358,8 +378,8 @@
 
       // 2. 南宋期（1220年頃）の水系
       const hydro = window.HYDRO_DATA;
+      let hHtml = '';
       if (hydro) {
-        let hHtml = '';
         const yr = 1220;
         for (const l of hydro.lakes || []) {
           if ((l.appear != null && yr < l.appear) || (l.vanish != null && yr >= l.vanish)) continue;
@@ -379,8 +399,146 @@
             hHtml += `<path d="${d}" fill="none" stroke="rgba(68,122,148,${op})" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
           }
         }
-        this.grpRivers.innerHTML = hHtml;
       }
+      // 歴史的水系の補完（桂江・靈渠など）
+      for (const r of (this.geoLayers && this.geoLayers.riverLines) || []) {
+        let d = '';
+        for (const ln of r.lines || []) d += this.projector.lineToSvgPath(ln);
+        if (!d) continue;
+        const sw = r.rank === 1 ? 1.55 : 1.0;
+        const op = r.rank === 1 ? 0.76 : 0.58;
+        hHtml += `<path class="hydro-river rank-major curated-river" data-river-id="${escHtml(r.id)}" d="${d}" fill="none" stroke="rgba(48,114,146,${op})" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+      }
+      this.grpRivers.innerHTML = hHtml;
+    }
+
+    _indexGeoData() {
+      this.themeById.clear();
+      for (const t of this.themes) this.themeById.set(t.id, t);
+      if (!this.activeThemeId && this.themes.length) this.activeThemeId = this.themes[0].id;
+      this.routeByKey.clear();
+      const geo = this.geoLayers;
+      if (!geo) return;
+      const add = (arr, group) => {
+        for (const r of arr || []) {
+          if (!r || !r.id) continue;
+          this.routeByKey.set(r.id, Object.assign({ group }, r, { kind: r.kind || group }));
+        }
+      };
+      add(geo.canalRoutes, 'canal');
+      add(geo.roadRoutes, 'road');
+      add(geo.seaRoutes, 'sea');
+      add(geo.personRoutes, 'person');
+    }
+
+    _initGeoOverlays() {
+      const geo = this.geoLayers;
+      if (!geo) return;
+      // 山脈・五嶺の稜線
+      let rHtml = '';
+      for (const rg of geo.ranges || []) {
+        let d = '';
+        for (const ln of rg.lines || []) d += this.projector.lineToSvgPath(ln);
+        if (!d) continue;
+        const isMajor = rg.rank === 'major';
+        const dash = rg.group === '五嶺' ? '4 2.2' : 'none';
+        rHtml += `<path class="range-ridge${isMajor ? ' is-major' : ''}" d="${d}" fill="none" stroke="rgba(112,84,52,${isMajor ? 0.62 : 0.46})" stroke-width="${isMajor ? 1.7 : 1.05}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}" vector-effect="non-scaling-stroke"/>`;
+      }
+      this.grpRanges.innerHTML = rHtml;
+      this._renderRoutes();
+      this._renderGeoLabels();
+    }
+
+    _renderRoutes() {
+      const geo = this.geoLayers;
+      if (!geo) return;
+      const routes = [];
+      // 官道を下層に、主要幹線の大運河・海路を上層に描き、重複区間でも幹線をクリックしやすくする
+      for (const r of geo.roadRoutes || []) routes.push({ r, g: 'road' });
+      for (const r of geo.seaRoutes || []) routes.push({ r, g: 'sea' });
+      for (const r of geo.canalRoutes || []) routes.push({ r, g: 'canal' });
+      let html = '';
+      for (const { r, g } of routes) {
+        const pts = (r.points || []).map((p) => p.coord);
+        const d = this.projector.lineToSvgPath(pts);
+        if (!d) continue;
+        const isActive = this._activeRouteKey === r.id;
+        const stroke =
+          g === 'canal' ? 'rgba(38,100,132,0.82)' : g === 'road' ? 'rgba(122,86,48,0.62)' : 'rgba(30,104,134,0.72)';
+        const width = isActive ? 3.0 : g === 'canal' ? 2.2 : g === 'sea' ? 1.9 : 1.25;
+        const dash = g === 'canal' ? '' : g === 'sea' ? ' stroke-dasharray="6 3.5"' : ' stroke-dasharray="2.2 2.2"';
+        html += `<path class="geo-route route-${g}${isActive ? ' is-active' : ''}" data-route-key="${escHtml(r.id)}" d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${dash} vector-effect="non-scaling-stroke"/>`;
+        html += `<path class="geo-route-hit" data-route-key="${escHtml(r.id)}" d="${d}" fill="none" stroke="transparent" stroke-width="12" stroke-linecap="round" vector-effect="non-scaling-stroke" pointer-events="stroke"/>`;
+        for (const pt of r.points || []) {
+          const [x, y] = this.projector.toScreen(pt.coord[0], pt.coord[1]);
+          html += `<circle class="route-stop route-${g}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${g === 'canal' ? 2.3 : 1.8}" fill="#fbf8f1" stroke="${stroke}" stroke-width="1.1" pointer-events="none"/>`;
+        }
+        let lc = r.label_coord;
+        if (!lc && r.points && r.points.length) lc = r.points[Math.floor(r.points.length / 2)].coord;
+        if (lc) {
+          const [lx, ly] = this.projector.toScreen(lc[0], lc[1]);
+          const rot = r.label_rot || 0;
+          html += `<g transform="translate(${lx.toFixed(1)},${ly.toFixed(1)}) rotate(${rot})" pointer-events="none"><g class="inv-scale"><text class="route-label route-${g}" text-anchor="middle" font-size="${g === 'canal' ? 8.6 : 7.8}">${escHtml(r.short_label || r.label || r.name)}</text></g></g>`;
+        }
+      }
+      this.grpRoutes.innerHTML = html;
+
+      // 人物足跡ルート
+      let pHtml = '';
+      for (const r of geo.personRoutes || []) {
+        const pts = (r.points || []).map((p) => p.coord);
+        const d = this.projector.lineToSvgPath(pts);
+        if (!d) continue;
+        const color = r.color || '#b5452f';
+        const isActive = this._activeRouteKey === r.id;
+        pHtml += `<path class="geo-route route-person${isActive ? ' is-active' : ''}" data-route-key="${escHtml(r.id)}" d="${d}" fill="none" stroke="${escHtml(color)}" stroke-width="${isActive ? 2.8 : 2.0}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`;
+        pHtml += `<path class="geo-route-hit" data-route-key="${escHtml(r.id)}" d="${d}" fill="none" stroke="transparent" stroke-width="12" stroke-linecap="round" vector-effect="non-scaling-stroke" pointer-events="stroke"/>`;
+        for (const pt of r.points || []) {
+          const [x, y] = this.projector.toScreen(pt.coord[0], pt.coord[1]);
+          pHtml += `<circle class="person-stop" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${escHtml(color)}" fill-opacity="0.92" stroke="#fff" stroke-width="1" pointer-events="none"/>`;
+        }
+        let lc = r.label_coord;
+        if (!lc && r.points && r.points.length) lc = r.points[Math.floor(r.points.length / 2)].coord;
+        if (lc) {
+          const [lx, ly] = this.projector.toScreen(lc[0], lc[1]);
+          pHtml += `<g transform="translate(${lx.toFixed(1)},${ly.toFixed(1)}) rotate(${r.label_rot || 0})" pointer-events="none"><g class="inv-scale"><text class="route-label route-person" fill="${escHtml(color)}" text-anchor="middle" font-size="9" font-weight="700">${escHtml(r.label || r.name)}</text></g></g>`;
+        }
+      }
+      this.grpPersonRoutes.innerHTML = pHtml;
+    }
+
+    _renderGeoLabels() {
+      const geo = this.geoLayers;
+      if (!geo) return;
+      let html = '';
+      for (const w of geo.waterLabels || []) {
+        const [x, y] = this.projector.toScreen(w.coord[0], w.coord[1]);
+        const cls = `geo-label geo-label-${w.kind || 'river'}${w.rank === 'major' ? ' is-major' : ''}`;
+        const rot = w.rot ? ` rotate(${w.rot})` : '';
+        html += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})${rot}" pointer-events="none"><g class="inv-scale"><text class="${cls}" text-anchor="middle" dominant-baseline="central">${escHtml(w.text)}</text></g></g>`;
+      }
+      for (const rg of geo.ranges || []) {
+        if (!rg.label) continue;
+        const [x, y] = this.projector.toScreen(rg.label[0], rg.label[1]);
+        const rot = rg.rot ? ` rotate(${rg.rot})` : '';
+        const cls = `geo-label geo-label-range${rg.rank === 'major' ? ' is-major' : ''}`;
+        html += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})${rot}" pointer-events="none"><g class="inv-scale"><text class="${cls}" text-anchor="middle" dominant-baseline="central">${escHtml(rg.name)}</text></g></g>`;
+      }
+      this.grpGeoLabels.innerHTML = html;
+    }
+
+    _syncStaticLayers() {
+      const toggle = (grp, chk) => {
+        if (grp) grp.classList.toggle('is-hidden', chk ? !chk.checked : false);
+      };
+      toggle(this.grpTerrain, this.chkTerrain);
+      toggle(this.grpRivers, this.chkHydro);
+      toggle(this.grpRanges, this.chkRanges);
+      toggle(this.grpRoutes, this.chkRoutes);
+      toggle(this.grpPersonRoutes, this.chkPersonRoutes);
+      toggle(this.grpGeoLabels, this.chkGeoLabels);
+      toggle(this.grpProvinces, this.chkProvinces);
+      toggle(this.grpProvNames, this.chkProvNames);
     }
 
     _initDaoDock() {
@@ -420,6 +578,36 @@
       document.querySelectorAll('#lm-cat-bar .lm-cat-pill').forEach((b) => {
         b.classList.toggle('is-active', b.dataset.sec === this.activeSectionKey);
       });
+    }
+
+    _initThemeBar() {
+      const bar = this.themeBar;
+      if (!bar) return;
+      let html = '';
+      for (const t of this.themes) {
+        html += `<button type="button" class="theme-pill" data-theme="${escHtml(t.id)}" title="${escHtml(t.description || '')}"><span class="theme-pill-icon" style="color:${escHtml(t.color || '#b5452f')}">${escHtml(t.icon || '')}</span>${escHtml(t.short || t.name)}</button>`;
+      }
+      bar.innerHTML = html;
+      if (!html) return;
+      bar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.theme-pill');
+        if (!btn) return;
+        this.activeThemeId = btn.dataset.theme;
+        this._syncThemePills();
+        if (this.displayMode !== 'theme') this.setDisplayMode('theme');
+        else this.renderAll();
+      });
+      this._syncThemePills();
+    }
+
+    _syncThemePills() {
+      document.querySelectorAll('#theme-bar .theme-pill').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.theme === this.activeThemeId);
+      });
+    }
+
+    _activeTheme() {
+      return this.themeById.get(this.activeThemeId) || null;
     }
 
     /* ------------------------------------------------------------------ */
@@ -513,9 +701,31 @@
         { passive: false }
       );
 
-      // --- クリック（府州ノード・十六路ポリゴン） ---
+      // --- クリック（府州ノード・十六路ポリゴン・ルート） ---
       this.svg.addEventListener('click', (e) => {
         if (dragMoved) return;
+        const routeEl = e.target.closest('[data-route-key]');
+        if (routeEl) {
+          e.stopPropagation();
+          const key = routeEl.dataset.routeKey;
+          const r = this.routeByKey.get(key);
+          this._activeRouteKey = this._activeRouteKey === key ? null : key;
+          this._renderRoutes();
+          if (r && r.points && r.points.length) {
+            if (this._activeRouteKey) {
+              const mid = r.points[Math.floor(r.points.length / 2)];
+              this.flyToGeo(mid.coord[0], mid.coord[1], Math.max(this.camera.k, 1.8));
+            }
+            this._showHoverTip(
+              e,
+              this._routeTipHtml(r) +
+                (this._activeRouteKey
+                  ? '<br/><span style="font-size:10.5px;color:#f0e6d8;opacity:0.85;">クリックで強調を解除</span>'
+                  : '')
+            );
+          }
+          return;
+        }
         const target = e.target.closest('[data-pref-id], [data-dao]');
         if (!target) return;
         e.stopPropagation();
@@ -532,6 +742,17 @@
         'mousemove',
         (e) => {
           if (isDragging) return;
+          const routeEl = e.target.closest('[data-route-key]');
+          if (routeEl) {
+            if (routeEl !== this._hoveredEl) {
+              this._hoveredEl = routeEl;
+              const r = this.routeByKey.get(routeEl.dataset.routeKey);
+              if (r) this._showHoverTip(e, this._routeTipHtml(r));
+            } else {
+              this._moveHoverTip(e);
+            }
+            return;
+          }
           const target = e.target.closest('.pref-node, .buque-node');
           if (!target || !target.dataset.prefId) {
             if (this._hoveredEl) {
@@ -613,15 +834,17 @@
         this.chkMissing,
         this.chkBuque,
         this.chkTerrain,
+        this.chkHydro,
+        this.chkRanges,
+        this.chkRoutes,
+        this.chkPersonRoutes,
+        this.chkGeoLabels,
         this.chkProvinces,
         this.chkProvNames,
       ].forEach((chk) => {
         if (!chk) return;
         chk.addEventListener('change', () => {
-          this.grpTerrain.classList.toggle('is-hidden', !this.chkTerrain.checked);
-          this.grpRivers.classList.toggle('is-hidden', !this.chkTerrain.checked);
-          this.grpProvinces.classList.toggle('is-hidden', !this.chkProvinces.checked);
-          this.grpProvNames.classList.toggle('is-hidden', !this.chkProvNames.checked);
+          this._syncStaticLayers();
           this.renderAll();
         });
       });
@@ -832,7 +1055,9 @@
       });
       const bar = document.getElementById('lm-cat-bar');
       if (bar) bar.classList.toggle('is-hidden', mode !== 'sections');
+      if (this.themeBar) this.themeBar.classList.toggle('is-hidden', mode !== 'theme');
       if (mode === 'sections') this._syncSectionPills();
+      if (mode === 'theme') this._syncThemePills();
       this.renderAll();
     }
 
@@ -894,11 +1119,13 @@
         const tx = p._sx.toFixed(1);
         const ty = p._sy.toFixed(1);
         if (p.status === 'missing' || v <= 0) {
+          p._r = 2.5;
           html += `<g transform="translate(${tx},${ty})"><g class="inv-scale"><circle class="pref-node is-empty" data-pref-id="${escHtml(p.id)}" r="2.5" fill="#d8cfc1" stroke="#a89c8d" stroke-width="0.9"/></g></g>`;
           continue;
         }
         const t = Math.sqrt(v / maxV);
         const r = 3 + 12.5 * t;
+        p._r = r;
         const fill = bubbleColor(v / maxV);
         const op = p.is_capital ? 0.96 : 0.86;
         html += `<g transform="translate(${tx},${ty})"><g class="inv-scale"><circle class="pref-node is-bubble${p.is_capital ? ' is-capital-bubble' : ''}" data-pref-id="${escHtml(p.id)}" r="${r.toFixed(2)}" fill="${fill}" fill-opacity="${op}" stroke="#fff" stroke-width="1.1"/></g></g>`;
@@ -906,8 +1133,39 @@
       return html;
     }
 
+    _buildThemeBubbles(theme) {
+      const scope = this.data.prefectures.filter((p) => this._inScope(p));
+      let maxV = 1;
+      for (const p of scope) {
+        const e = theme.counts ? theme.counts[p.id] : null;
+        if (e && e.value > maxV) maxV = e.value;
+      }
+      let html = '';
+      for (const p of scope) {
+        const tx = p._sx.toFixed(1);
+        const ty = p._sy.toFixed(1);
+        const e = theme.counts ? theme.counts[p.id] : null;
+        if (!e || e.value <= 0) {
+          p._r = 2.2;
+          html += `<g transform="translate(${tx},${ty})"><g class="inv-scale"><circle class="pref-node theme-node is-empty" data-pref-id="${escHtml(p.id)}" r="2.2" fill="#d8cfc1" fill-opacity="0.6" stroke="#a89c8d" stroke-width="0.7"/></g></g>`;
+          continue;
+        }
+        const t = Math.sqrt(e.value / maxV);
+        const r = 2.6 + 13.5 * t;
+        p._r = r;
+        const op = 0.42 + 0.55 * t;
+        html += `<g transform="translate(${tx},${ty})"><g class="inv-scale"><circle class="pref-node theme-node${p.is_capital ? ' is-capital-bubble' : ''}" data-pref-id="${escHtml(p.id)}" r="${r.toFixed(2)}" fill="${escHtml(theme.color || '#b5452f')}" fill-opacity="${op.toFixed(2)}" stroke="#fff" stroke-width="1.15"/></g></g>`;
+      }
+      return html;
+    }
+
     renderPrefectures() {
       const mode = this.displayMode;
+      if (mode === 'theme') {
+        const theme = this._activeTheme();
+        this.grpPrefectures.innerHTML = theme ? this._buildThemeBubbles(theme) : '';
+        return;
+      }
       if (mode !== 'sections' && !this.chkPrefectures.checked) {
         this.grpPrefectures.innerHTML = '';
         return;
@@ -915,6 +1173,15 @@
       if (mode === 'sections') {
         this.grpPrefectures.innerHTML = this._buildSectionBubbles();
         return;
+      }
+      // 政区モード：本文収録字数の平方根比例で円径を決定
+      let maxChar = 1;
+      if (mode === 'polity') {
+        for (const p of this.data.prefectures) {
+          if (!this._inScope(p) || p.status === 'missing') continue;
+          const c = p.char_count || 0;
+          if (c > maxChar) maxChar = c;
+        }
       }
       let html = '';
       for (const p of this.data.prefectures) {
@@ -924,8 +1191,10 @@
         const id = escHtml(p.id);
         if (mode === 'missing') {
           if (p.status === 'missing') {
+            p._r = 7;
             html += `<g transform="translate(${tx},${ty})"><g class="inv-scale"><circle class="pref-node is-missing" data-pref-id="${id}" r="7" fill="#fffaf3" fill-opacity="0.92" stroke="#b5452f" stroke-width="1.9" stroke-dasharray="3 2.2"/></g></g>`;
           } else {
+            p._r = 3;
             html += `<g transform="translate(${tx},${ty})"><g class="inv-scale"><circle class="pref-node is-dim${p.buque_count ? '' : ' is-faint'}" data-pref-id="${id}" r="3" fill="#8f8478" fill-opacity="${p.buque_count ? 0.55 : 0.32}" stroke="#f6f1e6" stroke-width="0.8"/></g></g>`;
           }
           continue;
@@ -934,16 +1203,20 @@
         const d = this.daoById.get(p.dao_id);
         const tint = d ? d.tint : '#8b5e3c';
         if (p.status === 'missing') {
+          p._r = 5.2;
           html += `<g transform="translate(${tx},${ty})"><g class="inv-scale"><circle class="pref-node is-missing" data-pref-id="${id}" r="5.2" fill="#fbf8f1" fill-opacity="0.85" stroke="#8f2d16" stroke-width="1.5" stroke-dasharray="2.6 2"/></g></g>`;
         } else {
           const isCap = !!p.is_capital;
-          const r = isCap ? 6.4 : (p.kind === '府' ? 5.0 : 4.3);
+          const c = p.char_count || 0;
+          const t = c > 0 ? Math.sqrt(c / maxChar) : 0;
+          const r = 2.8 + 10.7 * t;
+          p._r = r;
           const fillOp = p.is_partial ? 0.45 : 0.95;
           const dash = p.is_partial ? ' stroke-dasharray="2.4 1.5"' : '';
           const cls = `pref-node is-extant${isCap ? ' is-capital' : ''}${p.is_partial ? ' is-partial' : ''}`;
-          html += `<g transform="translate(${tx},${ty})"><g class="inv-scale"><circle class="${cls}" data-pref-id="${id}" r="${r}" fill="${escHtml(tint)}" fill-opacity="${fillOp}" stroke="#fff" stroke-width="1.35"${dash}/>`;
+          html += `<g transform="translate(${tx},${ty})"><g class="inv-scale"><circle class="${cls}" data-pref-id="${id}" r="${r.toFixed(2)}" fill="${escHtml(tint)}" fill-opacity="${fillOp}" stroke="#fff" stroke-width="1.35"${dash}/>`;
           if (isCap) {
-            html += `<circle class="capital-ring" r="10.5" fill="none" stroke="#b5452f" stroke-width="1.2" stroke-dasharray="2.2 1.8" pointer-events="none"/>`;
+            html += `<circle class="capital-ring" r="${(r + 4.2).toFixed(2)}" fill="none" stroke="#b5452f" stroke-width="1.2" stroke-dasharray="2.2 1.8" pointer-events="none"/>`;
           }
           html += `</g></g>`;
         }
@@ -966,7 +1239,7 @@
 
     renderBuqueLayer() {
       const mode = this.displayMode;
-      if (mode === 'sections') {
+      if (mode === 'sections' || mode === 'theme') {
         this.grpBuque.innerHTML = '';
         return;
       }
@@ -985,8 +1258,9 @@
           html += `<g transform="translate(${gx.toFixed(1)},${gy.toFixed(1)})"><g class="inv-scale"><path class="buque-node" data-pref-id="${escHtml(p.id)}" d="M 0 ${(-size).toFixed(2)} L ${size.toFixed(2)} 0 L 0 ${size.toFixed(2)} L ${(-size).toFixed(2)} 0 Z" fill="#2e7357" stroke="#fff" stroke-width="1.2"/></g></g>`;
         } else {
           const size = 3.8 + Math.min(2.2, Math.sqrt((p.buque_chars || 0) / 700));
-          const gx = p._sx + 7.5;
-          const gy = p._sy - 7.5;
+          const off = Math.max(7.5, (p._r || 0) * 0.707 + 2.8);
+          const gx = p._sx + off;
+          const gy = p._sy - off;
           html += `<g transform="translate(${gx.toFixed(1)},${gy.toFixed(1)})"><g class="inv-scale"><path class="buque-node" data-pref-id="${escHtml(p.id)}" d="M 0 ${(-size).toFixed(2)} L ${size.toFixed(2)} 0 L 0 ${size.toFixed(2)} L ${(-size).toFixed(2)} 0 Z" fill="#2e7357" stroke="#fff" stroke-width="1.1"/></g></g>`;
         }
       }
@@ -1008,6 +1282,16 @@
           .sort((a, b) => this._sectionMetric(b) - this._sectionMetric(a))
           .slice(0, 14)
           .forEach((p) => major.add(p.id));
+      } else if (mode === 'theme') {
+        const theme = this._activeTheme();
+        if (theme && theme.counts) {
+          scope
+            .filter((p) => theme.counts[p.id] && theme.counts[p.id].value > 0)
+            .slice()
+            .sort((a, b) => theme.counts[b.id].value - theme.counts[a.id].value)
+            .slice(0, 14)
+            .forEach((p) => major.add(p.id));
+        }
       } else if (mode === 'missing') {
         for (const p of scope) {
           if (p.status === 'missing') major.add(p.id);
@@ -1025,10 +1309,13 @@
       let html = '';
       for (const p of scope) {
         const isMissing = p.status === 'missing';
-        // 缺巻・残簡は名称を常に表示（十二子目モードでは円が主役なので非表示）
-        const isMajor = major.has(p.id) || (mode !== 'sections' && (isMissing || p.is_partial));
+        // 缺巻・残簡は名称を常に表示（十二子目・主題図モードでは円が主役なので非表示）
+        const isMajor = major.has(p.id) || (mode !== 'sections' && mode !== 'theme' && (isMissing || p.is_partial));
         let label = p.name;
         let dx = isMissing && mode === 'missing' ? 10 : 6.5;
+        if (p.id !== '行在所' && (mode === 'polity' || mode === 'sections' || mode === 'theme')) {
+          dx = Math.max(6.5, (p._r || 0) + 3.2);
+        }
         let anchor = 'start';
         if (p.id === '行在所') {
           label = '行在所（臨安）';
@@ -1048,7 +1335,9 @@
         this.grpActiveRays.innerHTML = '';
         return;
       }
-      this.grpActiveRays.innerHTML = `<g transform="translate(${p._sx.toFixed(1)},${p._sy.toFixed(1)})" pointer-events="none"><g class="inv-scale"><circle class="sel-halo" r="16" fill="none" stroke="#b5452f" stroke-width="1.9" stroke-dasharray="4 3"/><circle r="23.5" fill="none" stroke="#b5452f" stroke-width="1" opacity="0.4"/></g></g>`;
+      const r1 = Math.max(16, (p._r || 0) + 4.5);
+      const r2 = r1 + 7.5;
+      this.grpActiveRays.innerHTML = `<g transform="translate(${p._sx.toFixed(1)},${p._sy.toFixed(1)})" pointer-events="none"><g class="inv-scale"><circle class="sel-halo" r="${r1.toFixed(1)}" fill="none" stroke="#b5452f" stroke-width="1.9" stroke-dasharray="4 3"/><circle r="${r2.toFixed(1)}" fill="none" stroke="#b5452f" stroke-width="1" opacity="0.4"/></g></g>`;
     }
 
     updateLegend() {
@@ -1065,6 +1354,23 @@
             `<span style="font-size:10.5px;margin-left:4px;">少 → 多</span><br/>` +
             `円の大きさ・濃さ＝文字数　<span style="color:#b8ad9d">○</span> 門なし／缺巻　※上部の子目ピルで切替`
         );
+      } else if (mode === 'theme') {
+        const theme = this._activeTheme();
+        if (theme) {
+          const scaleRule =
+            theme.mode === 'hits'
+              ? '円の大きさ・濃さ＝文脈手がかり語による該当記事数（√比例）'
+              : '円の大きさ・濃さ＝該当子目の収録字数（√比例）';
+          box.innerHTML = wrap(
+            `<strong>主題図：${escHtml(theme.name)}</strong><br/>` +
+              `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${escHtml(theme.color || '#b5452f')};vertical-align:middle;margin-right:4px;"></span>` +
+              `${escHtml(theme.description || '')}<br/>` +
+              `${scaleRule}　最多：<strong>${escHtml((theme.top || [])[0] || '—')}</strong><br/>` +
+              `全 <strong>${fmtNum(theme.prefecture_count)}</strong>府州・計 <strong>${fmtNum(theme.total)}</strong>${escHtml(theme.unit || '')}　<span style="color:#b8ad9d">○</span> 該当なし／缺巻　※上部の主題ピルで切替`
+          );
+        } else {
+          box.innerHTML = wrap('主題図データが読み込まれていません');
+        }
       } else if (mode === 'missing') {
         box.innerHTML = wrap(
           `<strong>缺巻・補闕 分布</strong><br/>` +
@@ -1074,7 +1380,8 @@
       } else {
         box.innerHTML = wrap(
           `<span style="color:#b5452f">●</span> 行在所・存巻府州（167） <span style="color:#8f2d16">◌</span> 缺巻（30府州）<br/>` +
-            `<span style="color:#b8862b">◐</span> 残簡（濠州） <span style="color:#2e7357">◆</span> 補闕逸文（69府州）`
+            `<span style="color:#b8862b">◐</span> 残簡（濠州） <span style="color:#2e7357">◆</span> 補闕逸文（69府州）<br/>` +
+            `円の大きさ＝本文収録字数（√比例：最大 建康府 36,391字）`
         );
       }
     }
@@ -1218,6 +1525,14 @@
       let tab = null;
       if (this.displayMode === 'sections' && this.activeSectionKey !== 'ALL') {
         if (((p.section_chars || {})[this.activeSectionKey] || 0) > 0) tab = this.activeSectionKey;
+      } else if (this.displayMode === 'theme') {
+        const theme = this._activeTheme();
+        let ps = theme && theme.primary_section;
+        if (!ps && theme && theme.counts) {
+          const e = theme.counts[p.id];
+          ps = (e && e.hits && e.hits[0] && e.hits[0].section) || null;
+        }
+        if (ps && ((p.section_chars || {})[ps] || 0) > 0) tab = ps;
       }
       this.openPrefectureDetail(p, false, { tab });
     }
@@ -1262,6 +1577,49 @@
         .map((s) => (/^[^。]{1,14}[：:]$/.test(s) ? `<p style="font-weight:700;color:#7a2e1d;">${s}</p>` : `<p>${s}</p>`))
         .join('');
       return { html, truncated, remain };
+    }
+
+    _themeEvidenceHtml(pref) {
+      if (this.displayMode !== 'theme') return '';
+      const theme = this._activeTheme();
+      if (!theme) return '';
+      const e = theme.counts ? theme.counts[pref.id] : null;
+      const unit = theme.mode === 'hits' ? '件' : '字';
+      let html = `<div class="theme-evidence" style="border-left-color:${escHtml(theme.color || '#b5452f')};">`;
+      html += `<div class="theme-evidence-head"><span class="theme-evidence-icon" style="color:${escHtml(theme.color || '#b5452f')};">${escHtml(theme.icon || '')}</span><strong>主題図：${escHtml(theme.name)}</strong>`;
+      if (e && e.value) html += `<span class="theme-evidence-val">${fmtNum(e.value)}${unit}</span>`;
+      html += `</div>`;
+      if (!e || !e.value) {
+        html += `<div style="font-size:11.5px;color:var(--text-muted);">この府州には「${escHtml(theme.name)}」に該当する記載は見つかりません。</div>`;
+      } else {
+        if (e.breakdown) {
+          const items = Object.entries(e.breakdown).sort((a, b) => b[1] - a[1]).slice(0, 8);
+          if (items.length) {
+            html += `<div class="theme-evidence-tags">`;
+            for (const [k, v] of items) {
+              html += `<span class="theme-tag">${escHtml(k)}<em>${theme.mode === 'hits' ? v : `${fmtNum(v)}字`}</em></span>`;
+            }
+            html += `</div>`;
+          }
+        }
+        if (e.entries && e.entries.length) {
+          html += `<div class="theme-evidence-sub">代表項目：${escHtml(e.entries.join('・'))}</div>`;
+        }
+        if (e.hits && e.hits.length) {
+          html += `<div class="theme-evidence-sub">根拠箇所（原文抜粋）：</div><ul class="theme-evidence-hits">`;
+          for (const h of e.hits) {
+            html += `<li><span class="theme-hit-meta">${escHtml(h.section)}・「${escHtml(h.term)}」</span><span class="theme-hit-snippet">${escHtml(h.snippet)}</span></li>`;
+          }
+          html += `</ul>`;
+        }
+        const note =
+          theme.mode === 'hits'
+            ? '文脈手がかり語による原文の簡易抽出（出現数）。'
+            : `${(theme.sections || []).join('・')}の収録字数。`;
+        html += `<div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;">※${escHtml(note)}原文・現代語訳は下の十二子目タブから確認できます。</div>`;
+      }
+      html += `</div>`;
+      return html;
     }
 
     _renderCard(pref) {
@@ -1310,6 +1668,8 @@
       if (pref.name === '寶慶府') {
         html += `<div class="info-notice partial"><strong>巻頭欠落。</strong>卷五十九の本文は巻頭を欠き、途中「縣爲昭陽縣…」から始まる。末尾には「今皇上登極，以潛藩陞寶慶府」と宝慶元年（1225）の昇格を記す。</div>`;
       }
+
+      html += this._themeEvidenceHtml(pref);
 
       if (!loaded || !this.jaLoaded) {
         const loadMsg = !loaded
@@ -1496,6 +1856,19 @@
             });
           }
         }
+        for (const t of this.themes) {
+          if (matches(t.name) || matches(t.short) || matches(t.id)) {
+            hits.push({
+              label: `【主題図】${t.name}`,
+              sub: `${t.prefecture_count}府州・計 ${fmtNum(t.total)}${t.unit} — 主題別比例シンボル分布を表示`,
+              act: () => {
+                this.activeThemeId = t.id;
+                this._syncThemePills();
+                this.setDisplayMode('theme');
+              },
+            });
+          }
+        }
         if (matches('補闕') || matches('逸文') || matches('缺巻') || matches('欠巻')) {
           hits.push({
             label: '【表示モード】缺巻・補闕',
@@ -1570,11 +1943,39 @@
     /* ------------------------------------------------------------------ */
     /* ホバーチップ                                                        */
     /* ------------------------------------------------------------------ */
+    _routeTipHtml(r) {
+      const kindLabels = { canal: '大運河', road: '官道（駅路）', sea: '海路', person: '人物足跡' };
+      let html = `<strong>${escHtml(r.name)}</strong>（${escHtml(kindLabels[r.kind || r.group] || 'ルート')}）`;
+      if (r.note) html += `<br/><span style="font-size:11px;color:#f0e6d8;line-height:1.5;">${escHtml(r.note)}</span>`;
+      if (r.points && r.points.length) {
+        html += `<br/><span style="font-size:10.5px;color:#f0e6d8;">経由: ${escHtml(r.points.map((p) => p.label || p.name).join(' → '))}</span>`;
+      }
+      return html;
+    }
+
     _prefTipHtml(p) {
       const status = p.status === 'missing' ? '全闕' : p.is_partial ? '残簡' : '存巻';
       const mode = this.displayMode;
       let line2 = '';
-      if (mode === 'sections' && p.status !== 'missing') {
+      if (mode === 'theme') {
+        const theme = this._activeTheme();
+        const e = theme && theme.counts ? theme.counts[p.id] : null;
+        if (theme) {
+          if (!e || !e.value) {
+            line2 = `<br/><span style="font-size:11px;color:#f0e6d8">${escHtml(theme.name)}: 該当記載なし</span>`;
+          } else {
+            const unit = theme.mode === 'hits' ? '件' : '字';
+            const bd = Object.entries(e.breakdown || {})
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 5)
+              .map(([k, v]) => `${k}${theme.mode === 'hits' ? '×' + v : ' ' + fmtNum(v) + '字'}`)
+              .join('・');
+            line2 = `<br/><span style="font-size:11px;color:#f0e6d8">${escHtml(theme.name)}: <strong>${fmtNum(e.value)}${unit}</strong>${
+              bd ? `（${escHtml(bd)}）` : ''
+            }</span>`;
+          }
+        }
+      } else if (mode === 'sections' && p.status !== 'missing') {
         const key = this.activeSectionKey;
         const c = key === 'ALL' ? p.char_count : (p.section_chars || {})[key] || 0;
         const label = key === 'ALL' ? '本文総字数' : key;

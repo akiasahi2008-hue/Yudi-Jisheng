@@ -922,6 +922,133 @@
       padding: 0 1px;
       border-radius: 2px;
     }
+
+    /* ===== 地理オーバーレイ・ルート・主題図 ===== */
+    #theme-bar {
+      position: absolute;
+      top: 56px;
+      left: 14px;
+      z-index: 22;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-width: min(780px, calc(100% - 380px));
+      background: rgba(251, 248, 241, 0.94);
+      border: 1px solid rgba(181, 69, 47, 0.25);
+      border-radius: 10px;
+      padding: 6px 8px;
+      box-shadow: 0 6px 20px rgba(43, 38, 34, 0.12);
+      backdrop-filter: blur(6px);
+    }
+    #theme-bar .theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: var(--serif-stack);
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(43, 38, 34, 0.14);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text-secondary);
+    }
+    #theme-bar .theme-pill:hover { color: var(--text-main); background: #fff; }
+    #theme-bar .theme-pill.is-active {
+      background: var(--vermilion);
+      color: #fff;
+      border-color: var(--vermilion);
+      font-weight: 600;
+    }
+    #theme-bar .theme-pill.is-active .theme-pill-icon { color: #fff !important; }
+    .theme-pill-icon { font-weight: 700; }
+    #viewport-frame.is-camera-moving #theme-bar {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    #grp-ranges, #grp-routes, #grp-person-routes, #grp-geo-labels { pointer-events: none; }
+    #grp-routes .geo-route-hit,
+    #grp-person-routes .geo-route-hit { pointer-events: stroke; cursor: pointer; }
+    .geo-route.is-active { filter: drop-shadow(0 0 2px rgba(43, 38, 34, 0.45)); }
+    .route-label {
+      font-family: var(--serif-stack);
+      font-weight: 600;
+      paint-order: stroke fill;
+      stroke: rgba(251, 248, 241, 0.94);
+      stroke-width: 2.4px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .route-label.route-canal { fill: #245e7c; }
+    .route-label.route-road { fill: #6d4a27; }
+    .route-label.route-sea { fill: #1b5f7d; letter-spacing: 0.08em; }
+    .geo-label {
+      font-family: var(--serif-stack);
+      font-style: italic;
+      font-size: 7px;
+      fill: rgba(20, 76, 108, 0.9);
+      paint-order: stroke fill;
+      stroke: rgba(246, 240, 228, 0.9);
+      stroke-width: 2.2px;
+      stroke-linejoin: round;
+      letter-spacing: 0.1em;
+      pointer-events: none;
+    }
+    .geo-label.is-major { font-size: 8.8px; font-weight: 700; }
+    .geo-label-trunk { font-size: 9.5px; font-weight: 700; fill: rgba(14, 68, 98, 0.95); letter-spacing: 0.18em; }
+    .geo-label-sea { font-style: normal; font-size: 9px; letter-spacing: 0.28em; fill: rgba(26, 92, 124, 0.5); }
+    .geo-label-lake { font-style: normal; font-size: 7px; letter-spacing: 0.08em; }
+    .geo-label-range {
+      font-style: normal;
+      font-weight: 600;
+      font-size: 7.2px;
+      fill: rgba(96, 70, 40, 0.88);
+      letter-spacing: 0.26em;
+      stroke: rgba(246, 240, 228, 0.88);
+    }
+    .geo-label-range.is-major { font-size: 8.4px; letter-spacing: 0.34em; }
+
+    .pref-node.theme-node:hover { stroke: #2b2622; stroke-width: 2.2px; }
+    .theme-evidence {
+      margin: 8px 0;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.55;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(43, 38, 34, 0.1);
+      border-left: 3px solid var(--vermilion);
+      border-radius: 7px;
+    }
+    .theme-evidence-head { display: flex; align-items: center; gap: 5px; font-weight: 700; margin-bottom: 4px; }
+    .theme-evidence-icon { font-size: 13px; font-weight: 700; }
+    .theme-evidence-val { margin-left: auto; font-size: 12px; color: var(--vermilion); font-weight: 700; }
+    .theme-evidence-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 5px; }
+    .theme-tag {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(43, 38, 34, 0.07);
+    }
+    .theme-tag em { font-style: normal; color: var(--text-muted); margin-left: 3px; }
+    .theme-evidence-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+    .theme-evidence-hits { margin: 3px 0 0; padding-left: 16px; }
+    .theme-evidence-hits li { font-size: 11px; line-height: 1.5; margin-bottom: 3px; }
+    .theme-hit-meta { font-weight: 600; color: #7a2e1d; margin-right: 4px; }
+    .theme-hit-snippet { color: var(--text-secondary); }
+
+    @media (max-width: 640px) {
+      #theme-bar, #lm-cat-bar {
+        top: 54px;
+        left: 8px;
+        max-width: calc(100% - 16px);
+        padding: 5px 6px;
+        gap: 4px;
+      }
+      #theme-bar .theme-pill, #lm-cat-bar .lm-cat-pill {
+        font-size: 10.5px;
+        padding: 2px 6px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -943,6 +1070,7 @@
         <div class="mode-switch-group" role="group" aria-label="解析表示モード">
           <button type="button" class="mode-switch-btn is-active" data-mode="polity" title="十六路疆域と197府州軍監（存巻167・缺巻30）の標準歴史輿図モード">輿図政区</button>
           <button type="button" class="mode-switch-btn" data-mode="sections" title="十二子目（府州沿革・県沿革・風俗形勝・景物上下・古跡・官吏・人物・仙釋・碑記・詩・四六）の収録文字数を府州別に比較">十二子目</button>
+          <button type="button" class="mode-switch-btn" data-mode="theme" title="鉱物・金石／茶／塩／薬・香／奇鳥・珍獣／景物・古跡／文学／人物・官吏／仙釋・寺観の主題別分布（文字数・記載件数の比例シンボル）">主題図</button>
           <button type="button" class="mode-switch-btn" data-mode="missing" title="原本全闕31巻・残簡1巻（卷50濠州）と岑建功『補闕』逸文70段の分布">缺巻・補闕</button>
         </div>
 
@@ -986,10 +1114,20 @@
           </div>
         </div>
         <div class="layers-pop-section">
-          <div class="layers-pop-heading">山川・現代参照レイヤー</div>
+          <div class="layers-pop-heading">山川・水系・ルート</div>
           <div class="layers-pop-grid">
-            <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked /><span>山川水系・地形</span></label>
-            <label class="layer-chip"><input type="checkbox" id="chk-provinces" checked /><span>現代省界</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked /><span>地形陰影</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-hydro" checked /><span>河川・湖沼</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-ranges" checked /><span>山脈・五嶺</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-routes" checked /><span>大運河・官道・海路</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-person-routes" checked /><span>人物足跡ルート</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-geo-labels" checked /><span>山川名ラベル</span></label>
+          </div>
+        </div>
+        <div class="layers-pop-section">
+          <div class="layers-pop-heading">現代参照レイヤー（既定OFF）</div>
+          <div class="layers-pop-grid">
+            <label class="layer-chip"><input type="checkbox" id="chk-provinces" /><span>現代省界</span></label>
             <label class="layer-chip"><input type="checkbox" id="chk-prov-names" /><span>現代省名</span></label>
           </div>
         </div>
@@ -1027,10 +1165,14 @@
               <g id="grp-provinces"></g>
               <g id="grp-daos"></g>
               <g id="grp-rivers"></g>
+              <g id="grp-ranges"></g>
+              <g id="grp-routes"></g>
+              <g id="grp-person-routes"></g>
               <g id="grp-prefectures"></g>
               <g id="grp-missing"></g>
               <g id="grp-buque"></g>
               <g id="grp-prov-names" class="is-hidden"></g>
+              <g id="grp-geo-labels"></g>
               <g id="grp-settlements"></g>
               <g id="grp-active-rays"></g>
             </g>
@@ -1049,6 +1191,8 @@
         </div>
 
         <div id="lm-cat-bar" class="is-hidden" role="toolbar" aria-label="十二子目フィルタ"></div>
+
+        <div id="theme-bar" class="is-hidden" role="toolbar" aria-label="主題図切替"></div>
 
         <div id="map-key" aria-live="polite"></div>
 
@@ -1089,7 +1233,7 @@
 
         <div id="hover-tip" class="is-hidden" role="tooltip"></div>
 
-        <div id="gesture-guide">ホイールで拡大縮小 · 府州クリックで十二子目現代語訳・原文・補闕逸文・缺巻情報を表示 · 上部モードで「十二子目」「缺巻・補闕」分布へ切替</div>
+        <div id="gesture-guide">ホイールで拡大縮小 · 府州クリックで十二子目現代語訳・原文・補闕逸文・缺巻情報を表示 · 上部モードで「十二子目」「主題図」「缺巻・補闕」分布へ切替 · 河川・山脈・大運河・官道・人物ルートはレイヤーでON/OFF</div>
       </div>
 
       <aside id="chronicle-pane" aria-label="十六路・府州詳細">
@@ -1182,6 +1326,8 @@
             <a href="data/yudi_buque.json" download>yudi_buque.json</a> /
             <a href="data/yudi_daos.json" download>yudi_daos.json</a> /
             <a href="data/yudi_missing.json" download>yudi_missing.json</a> /
+            <a href="data/yudi_geo_layers.json" download>yudi_geo_layers.json</a>（山川・運河・官道・海路・人物ルート） /
+            <a href="data/yudi_themes.json" download>yudi_themes.json</a>（主題別集計） /
             <a href="data/yudi_translations_ja.json" download>yudi_translations_ja.json</a>（現代語訳）
           </li>
           <li><strong>標準 RFC 7946 GeoJSON (<code>geojson/</code>)</strong>:
@@ -1194,6 +1340,7 @@
             <a href="scripts/01_fetch_texts.py" download>01_fetch_texts.py</a>（識典古籍 全262章の取得） /
             <a href="scripts/02_build_dataset.py" download>02_build_dataset.py</a>（十二子目分割・補闕割当・欠巻処理） /
             <a href="scripts/03_translate_to_japanese.py" download>03_translate_to_japanese.py</a>（現代語訳生成・キャッシュ付き） /
+            <a href="scripts/04_build_map_layers.py" download>04_build_map_layers.py</a>（山川・ルート・主題図データ生成） /
             <a href="scripts/yudi_config.py" download>yudi_config.py</a>（十六路・卷次・座標・欠巻設定）
           </li>
           <li><strong>GitHub リポジトリ</strong>:
@@ -1205,9 +1352,11 @@
     </div>
   </div>
 
-  <script src="js/china_geo_data.js?v=20261228b"></script>
-  <script src="js/yudi_atlas_data.js?v=20261228b"></script>
-  <script src="js/search_norm.js?v=20261228b"></script>
-  <script src="js/app.js?v=20261228b"></script>
+  <script src="js/china_geo_data.js?v=20261228c"></script>
+  <script src="js/yudi_atlas_data.js?v=20261228c"></script>
+  <script src="js/yudi_geo_layers.js?v=20261228c"></script>
+  <script src="js/yudi_themes_data.js?v=20261228c"></script>
+  <script src="js/search_norm.js?v=20261228c"></script>
+  <script src="js/app.js?v=20261228c"></script>
 </body>
 </html>
