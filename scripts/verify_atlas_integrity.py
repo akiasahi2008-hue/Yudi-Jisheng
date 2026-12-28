@@ -19,6 +19,7 @@ from __future__ import annotations
 import ast
 import csv
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -59,7 +60,7 @@ EXPECTED_HIT_THEMES = {
     "medicine": (53, 74),
     "fauna": (75, 129),
 }
-EXPECTED_ASSET_VER = "20261229a"
+EXPECTED_ASSET_VER = "20261229b"
 VALID_COORD_SOURCES = {
     "modern_seat_approx",
     "capital_seat_offset",
@@ -456,6 +457,58 @@ def main() -> int:
         if forbidden in html:
             errors.append(f"index.html contains forbidden string: {forbidden}")
 
+    # Terrain relief Mercator rectangle check (#grp-terrain)
+    def _lat_to_merc(lat: float) -> float:
+        clamped = max(-80.0, min(80.0, lat))
+        return math.log(math.tan(math.pi * 0.25 + math.radians(clamped) * 0.5))
+
+    def _proj_params(w: float, h: float, west: float, east: float, south: float, north: float):
+        rad2deg = 180.0 / math.pi
+        span_lng = east - west
+        span_lat = (_lat_to_merc(north) - _lat_to_merc(south)) * rad2deg
+        scale = min(w / span_lng, h / span_lat)
+        pad_x = (w - span_lng * scale) * 0.5
+        pad_y = (h - span_lat * scale) * 0.5
+        return scale, pad_x, pad_y, _lat_to_merc(north), west, rad2deg
+
+    tp_s, tp_px, tp_py, tp_nm, tp_w, r2d = _proj_params(1000.0, 700.0, 66.0, 142.0, 14.0, 55.0)
+    lon_w = (-80.0 - tp_px) / tp_s + tp_w
+    lon_e = ((-80.0 + 1160.0) - tp_px) / tp_s + tp_w
+    lat_n = math.degrees(2.0 * math.atan(math.exp(tp_nm - (-40.0 - tp_py) / (r2d * tp_s))) - math.pi * 0.5)
+    lat_s = math.degrees(2.0 * math.atan(math.exp(tp_nm - ((-40.0 + 780.0) - tp_py) / (r2d * tp_s))) - math.pi * 0.5)
+
+    yd_s, yd_px, yd_py, yd_nm, yd_w, _ = _proj_params(1000.0, 700.0, 100.2, 123.4, 17.2, 35.6)
+    exp_tx = (lon_w - yd_w) * yd_s + yd_px
+    exp_ty = (yd_nm - _lat_to_merc(lat_n)) * r2d * yd_s + yd_py
+    exp_tw = (lon_e - yd_w) * yd_s + yd_px - exp_tx
+    exp_th = (yd_nm - _lat_to_merc(lat_s)) * r2d * yd_s + yd_py - exp_ty
+    exp_terrain_rect = (exp_tx, exp_ty, exp_tw, exp_th)
+
+    terrain_parsed: dict[str, tuple[float, float, float, float]] = {}
+    for label, pattern in (
+        ("image#terrain-relief-img", r'<image[^>]*id="terrain-relief-img"[^>]*>'),
+        ("rect#terrain-fade-h", r'<rect[^>]*fill="url\(#terrain-fade-h\)"[^>]*>'),
+        ("rect#terrain-fade-v", r'<rect[^>]*fill="url\(#terrain-fade-v\)"[^>]*>'),
+    ):
+        m_tag = re.search(pattern, html)
+        if not m_tag:
+            errors.append(f"index.html missing terrain element: {label}")
+            continue
+        tag = m_tag.group(0)
+        vals = {}
+        for attr in ("x", "y", "width", "height"):
+            ma = re.search(rf'\b{attr}="(-?[\d.]+)"', tag)
+            if ma:
+                vals[attr] = float(ma.group(1))
+        if len(vals) != 4:
+            errors.append(f"index.html terrain element {label} missing x/y/width/height: {tag}")
+            continue
+        tup = (vals["x"], vals["y"], vals["width"], vals["height"])
+        terrain_parsed[label] = tup
+        for attr, got, exp in zip(("x", "y", "width", "height"), tup, exp_terrain_rect):
+            if abs(got - exp) > 0.1:
+                errors.append(f"index.html terrain {label} {attr}={got:.2f} != expected {exp:.2f}")
+
     # guide.html & css/guide.css checks
     guide_path = BASE / "guide.html"
     guide_css_path = BASE / "css" / "guide.css"
@@ -555,6 +608,12 @@ def main() -> int:
     print(f"Counties: total={county_total}, intra_dups={len(county_dups)}, contaminated={len(county_bad)}, zero_extant={sorted(zero_county_extant)}")
     print(f"Translations: sections={sec_total-sec_empty}/{sec_total} (same_exceptions={len(sec_same)} {sorted(sec_same)}), buque={bq_total-bq_empty}/{bq_total} (same={bq_same})")
     print(f"Themes: {len(themes)} total, hit_sum={hit_sum} " + ", ".join(f"{t['id']}={t['total']}" for t in themes if t["mode"] == "hits"))
+    img_t = terrain_parsed.get("image#terrain-relief-img")
+    print(
+        f"Terrain rect: got={tuple(round(v, 2) for v in img_t) if img_t else None} "
+        f"expected={tuple(round(v, 2) for v in exp_terrain_rect)} "
+        f"(fade_rects_ok={len(terrain_parsed) == 3})"
+    )
     print(f"JS syntax: balanced={balanced}, node --check={node_status}")
     print(f"FTP scope: TARGET_SUBDIRS={target_subdirs}, PUBLISH_DATA_FILES={sorted(publish_data or [])}")
 
