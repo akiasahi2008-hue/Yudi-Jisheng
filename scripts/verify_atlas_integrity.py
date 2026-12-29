@@ -60,7 +60,7 @@ EXPECTED_HIT_THEMES = {
     "medicine": (53, 74),
     "fauna": (75, 129),
 }
-EXPECTED_ASSET_VER = "20261229b"
+EXPECTED_ASSET_VER = "20261229c"
 VALID_COORD_SOURCES = {
     "modern_seat_approx",
     "capital_seat_offset",

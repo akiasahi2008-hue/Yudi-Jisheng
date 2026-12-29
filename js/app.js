@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '20261229b';
+  const ASSET_VER = '20261229c';
   const RAD_TO_DEG = 180 / Math.PI;
   const DEG_TO_RAD = Math.PI / 180;
 
@@ -353,6 +353,7 @@
     _initBaseMap() {
       // 1. 現代省界
       const provs = window.PROVINCE_OUTLINES || [];
+      let provCasings = '';
       let provPaths = '';
       let provLabels = '';
       for (const p of provs) {
@@ -367,14 +368,15 @@
         };
         walk(p.rings);
         if (d) {
-          provPaths += `<path class="province-path" d="${d}" fill="none" stroke="rgba(120,108,92,0.28)" stroke-width="0.6" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>`;
+          provCasings += `<path class="province-path-casing" d="${d}" fill="none" stroke="rgba(54,44,34,0.38)" stroke-width="2.6" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+          provPaths += `<path class="province-path" d="${d}" fill="none" stroke="rgba(255,255,255,0.96)" stroke-width="1.45" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
         }
         if (p.hub) {
           const [hx, hy] = this.projector.toScreen(p.hub[0], p.hub[1]);
           provLabels += `<g transform="translate(${hx.toFixed(1)},${hy.toFixed(1)})" pointer-events="none"><g class="inv-scale"><text x="0" y="0" text-anchor="middle" font-size="9.5" fill="rgba(90,80,70,0.45)">${escHtml(p.title)}</text></g></g>`;
         }
       }
-      this.grpProvinces.innerHTML = provPaths;
+      this.grpProvinces.innerHTML = provCasings + provPaths;
       this.grpProvNames.innerHTML = provLabels;
 
       // 2. 南宋期（1220年頃）の水系
